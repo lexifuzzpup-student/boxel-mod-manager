@@ -1,7 +1,7 @@
 import { runner } from "node-pg-migrate";
 import path from "node:path";
 import postgres from "postgres";
-import { env } from "./env";
+import { env } from "lightweight-bun-env";
 
 function makeURL() {
     const user = env.orFile.string("POSTGRES_USER");

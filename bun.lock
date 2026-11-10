@@ -7,6 +7,7 @@
       "dependencies": {
         "elysia": "^1.4.31",
         "elysia-react-router": "^0.5.1",
+        "lightweight-bun-env": "^1.0.0",
         "node-pg-migrate": "^9.0.0",
         "pg": "^8.23.1",
         "postgres": "^3.4.9",
@@ -193,6 +194,8 @@
     "lightningcss-win32-arm64-msvc": ["lightningcss-win32-arm64-msvc@1.33.0", "", { "os": "win32", "cpu": "arm64" }, "sha512-1K+MPfLSFVpphzpdbfkhlWk6wBrTObBzS2T6db10PNOZgR9GoVsAWzwNyuhUYYbTp23j+4RrncfujZ4uAzXvwA=="],
 
     "lightningcss-win32-x64-msvc": ["lightningcss-win32-x64-msvc@1.33.0", "", { "os": "win32", "cpu": "x64" }, "sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA=="],
+
+    "lightweight-bun-env": ["lightweight-bun-env@1.0.0", "", { "peerDependencies": { "typescript": "^7" } }, "sha512-i3GGS6JJooB1oGy72xcDCwv1X699Q0jCgOnZMf8J3EfYk4aRRtoKU/whk+Sd9VBLOa6yo0j+7Cczp2yX1Lb1zQ=="],
 
     "lru-cache": ["lru-cache@11.5.3", "", {}, "sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg=="],
 
