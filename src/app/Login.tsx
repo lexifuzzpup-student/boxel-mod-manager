@@ -26,6 +26,7 @@ export function Login() {
 
                 if(response.error) {
                     const { type, error } = response.error;
+                    
                     if(type === ApiError.VALIDATION) {
                         const fieldName = error.path.join(".");
                         const field = form.getField(fieldName);

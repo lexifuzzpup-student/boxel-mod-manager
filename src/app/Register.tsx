@@ -27,16 +27,15 @@ export function Register() {
 
 
                 if(response.error) {
-                    if(response.status === 422) {
-                        const { type, error } = response.error;
-                        if(type === ApiError.VALIDATION) {
-                            const fieldName = error.path.join(".");
-                            const field = form.getField(fieldName);
+                    const { type, error } = response.error;
+                    
+                    if(type === ApiError.VALIDATION) {
+                        const fieldName = error.path.join(".");
+                        const field = form.getField(fieldName);
 
-                            if(field != null) {
-                                field.setError(error.message ?? "Error");
-                                return;
-                            }
+                        if(field != null) {
+                            field.setError(error.message ?? "Error");
+                            return;
                         }
                     }
 
