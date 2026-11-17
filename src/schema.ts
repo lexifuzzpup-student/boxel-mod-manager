@@ -73,5 +73,10 @@ export namespace ApiSchema {
     export const UnencryptedSession = z.object({
         token: z.string(),
         expiration: z.coerce.date()
-    })
+    });
+
+    export type Mod = z.infer<typeof Mod>;
+    export const Mod = DatabaseSchema.Mod.and(z.object({
+        author: DatabaseSchema.User
+    }))
 }

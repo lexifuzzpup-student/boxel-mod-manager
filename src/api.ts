@@ -131,3 +131,19 @@ export default new Elysia({ name: "api" })
             description: z.string().max(4000, "Cannot be over 4000 characters").optional()
         })
     })
+    .get("/mod/:mod_id", async ({ params }) => {
+        const [ mod ] = await sql<DatabaseSchema.Mod[]>`
+            SELECT * FROM mods
+            WHERE mod_id = ${params.mod_id}`;
+
+        if(!mod) return Response.json({ type: ApiError.MOD_NOT_FOUND }, { status: 404 });
+
+        const [ author ] = await sql<DatabaseSchema.User[]>`
+            SELECT * FROM users
+            WHERE user_id = ${mod.author_id}`;
+
+        return Response.json({
+            ...mod,
+            author
+        });
+    })
