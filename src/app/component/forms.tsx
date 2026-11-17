@@ -47,7 +47,7 @@ export function useFormData<T extends { [ key: string ]: string }>(fields: T): F
 }
 
 export interface FormFieldOptions {
-    type: HTMLInputTypeAttribute;
+    type: HTMLInputTypeAttribute | "textarea";
     displayName: string;
     field: FormFieldHook;
     autoComplete?: HTMLInputAutoCompleteAttribute;
@@ -57,6 +57,27 @@ export interface FormFieldOptions {
 export function FormField({ type, displayName, field, autoComplete, required }: FormFieldOptions) {
     const inputId = "formfield-" + crypto.randomUUID();
     const title = displayName + (required ? " (required)" : "");
+
+    let inputElement;
+
+    if(type === "textarea") {
+        inputElement = <textarea id={inputId}
+            value={field.value}
+            autoComplete={autoComplete}
+            required={required}
+            onChange={(event) => field.setValue(event.target.value)}
+            className={ field.error && "error" } 
+            title={title} />
+    } else {
+        inputElement = <input id={inputId}
+            type={type}
+            value={field.value}
+            autoComplete={autoComplete}
+            required={required}
+            onChange={(event) => field.setValue(event.target.value)}
+            className={ field.error && "error" } 
+            title={title} />
+    }
 
     return (
         <div
@@ -70,14 +91,7 @@ export function FormField({ type, displayName, field, autoComplete, required }: 
             >
                 {displayName}
             </label>
-            <input id={inputId}
-                type={type}
-                value={field.value}
-                autoComplete={autoComplete}
-                required={required}
-                onChange={(event) => field.setValue(event.target.value)}
-                className={ field.error && "error" } 
-                title={title} />
+            {inputElement}
             <span className="error">
                 {field.error ?? ""}
             </span>
