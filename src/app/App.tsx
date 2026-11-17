@@ -21,8 +21,8 @@ export function App() {
         <h1 style={{ width: "100%", textAlign: "center" }}>Boxel Mod Manager{user.result && ` (Logged in as ${user.result?.username})`}</h1>
         <Routes>
             <Route path="/" element={<Home user={user.result} />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register onSessionCreated={session => setSession(session)} />} />
+            <Route path="/login" element={<Login onSessionCreated={session => setSession(session)} />} />
             <Route path="/new-mod" element={<NewMod />} />
             <Route path="/mod/:modId" element={<ModDashboard session={session} user={user.result} />} />
         </Routes>

@@ -1,7 +1,7 @@
 import type { DatabaseSchema } from "@/schema";
 import { Link } from "react-router-dom";
 
-export function Home({ user }: { user: DatabaseSchema.User | null }) {
+export function Home({ user }: { user?: DatabaseSchema.User }) {
     return (
         <div className="modal" style={{ margin: "0.5rem", padding: "0.5rem" }}>
             <p>Home page</p>

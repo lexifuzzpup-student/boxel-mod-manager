@@ -2,7 +2,7 @@ import { ApiSchema, DatabaseSchema } from "@/schema";
 import { useNavigate, useParams } from "react-router-dom";
 import { useNetworkJsonResource } from "./hook/networkResource";
 
-export function ModDashboard({ session, user }: { session: ApiSchema.UnencryptedSession | null, user: DatabaseSchema.User | null }) {
+export function ModDashboard({ session, user }: { session?: ApiSchema.UnencryptedSession, user?: DatabaseSchema.User }) {
     const navigate = useNavigate();
     const { modId } = useParams();
 

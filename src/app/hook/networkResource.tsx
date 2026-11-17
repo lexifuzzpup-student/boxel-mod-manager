@@ -16,9 +16,9 @@ export interface NetworkJsonResourceOptions<Schema> {
 export type NetworkJsonResourceHook<Schema extends ZodType> = (
     (
         { result: z.infer<Schema>, loaded: true } |
-        { result: null, loaded: false }
+        { result: undefined, loaded: false }
     ) & {
-        error: API.ErrorType | null,
+        error: API.ErrorType | undefined,
         reload(): Promise<boolean>
     }
 );

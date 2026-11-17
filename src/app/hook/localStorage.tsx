@@ -20,11 +20,6 @@ const jsonCodec = <T extends z.core.$ZodType>(schema: T) =>
         encode: (value) => JSON.stringify(value),
     });
 
-interface LocalStorageListener {
-    setValue: React.Dispatch<React.SetStateAction<any>>
-}
-const listeners = new Map<string, Set<LocalStorageListener>>;
-
 export function useLocalStorageJson<Schema extends ZodType>(
     name: string,
     schema?: Schema
@@ -34,19 +29,11 @@ export function useLocalStorageJson<Schema extends ZodType>(
     const localStorageItem = useMemo(() => jsonCodecSchema.safeParse(localStorage.getItem(name)), [ jsonCodecSchema, name ]);
     const [ item, setItem ] = useState(localStorageItem.data);
 
-    useEffect(() => {
-        const listener: LocalStorageListener = { setValue: setItem };
-
-        const set = listeners.getOrInsertComputed(name, () => new Set);
-        set.add(listener);
-        return () => void set.delete(listener);
-    }, [ name ]);
-
     return [
         item,
         useCallback((value: z.infer<Schema>) => {
             localStorage.setItem(name, jsonCodecSchema.encode(value));
-            listeners.get(name)?.forEach(({ setValue }) => setValue(value));
+            setItem(value);
         }, [ name, jsonCodecSchema ])
     ]
 }

@@ -1,13 +1,11 @@
 import { ApiError } from "@/errors";
-import { API } from "./api";
-import { FormField, useFormData } from "./component/forms"
 import { ApiSchema } from "@/schema";
 import { useNavigate } from "react-router-dom";
-import { useLocalStorageJson } from "./hook/localStorage";
+import { API } from "./api";
+import { FormField, useFormData } from "./component/forms";
 
-export function Login() {
+export function Login({ onSessionCreated }: { onSessionCreated: (session: ApiSchema.UnencryptedSession) => void }) {
     const navigate = useNavigate();
-    const [ _, setSession ] = useLocalStorageJson("session", ApiSchema.UnencryptedSession);
 
     const form = useFormData({
         username: "",
@@ -26,7 +24,7 @@ export function Login() {
 
                 if(response.error) {
                     const { type, error } = response.error;
-                    
+
                     if(type === ApiError.VALIDATION) {
                         const fieldName = error.path.join(".");
                         const field = form.getField(fieldName);
@@ -50,7 +48,7 @@ export function Login() {
                 } else {
                     const session = ApiSchema.UnencryptedSession.parse(response.content);
                     
-                    setSession(session);
+                    onSessionCreated(session);
                     navigate("/");
                 }
             }}
