@@ -5,6 +5,7 @@ import { Login } from "./Login"
 import { useLocalStorageJson } from "./hook/localStorage"
 import { ApiSchema, DatabaseSchema } from "@/schema"
 import { useNetworkJsonResource } from "./hook/networkResource"
+import { NewMod } from "./NewMod"
 
 export function App() {
     const [ session, setSession ] = useLocalStorageJson("session", ApiSchema.UnencryptedSession);
@@ -18,9 +19,10 @@ export function App() {
         </nav>
         <h1 style={{ width: "100%", textAlign: "center" }}>Boxel Mod Manager{user.result && ` (Logged in as ${user.result?.username})`}</h1>
         <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Home user={user.result} />} />
             <Route path="/register" element={<Register />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/new-mod" element={<NewMod />} />
         </Routes>
     </>
 }

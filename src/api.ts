@@ -1,9 +1,9 @@
+import { password, SHA512 } from "bun";
 import Elysia from "elysia";
 import z from "zod";
-import { ApiError } from "./errors";
-import { password, SHA512 } from "bun";
-import type { ApiSchema, DatabaseSchema } from "./schema";
 import { sql } from "./database";
+import { ApiError } from "./errors";
+import { DatabaseSchema, type ApiSchema } from "./schema";
 
 async function createSession(userId: number, minutesUntilExpiration: number) {
     const expiration = new Date();
@@ -116,4 +116,18 @@ export default new Elysia({ name: "api" })
         return Response.json(user);
     }, {
         authenticate: true
+    })
+    .post("/mod/create", async ({ user, body }) => {
+        const [ mod ] = await sql<[ DatabaseSchema.Mod ]>`
+            INSERT INTO mods ( name, description, author_id )
+            VALUES ( ${body.name}, ${body.description || null}, ${user.user_id} )
+            RETURNING *`;
+
+        return Response.json(mod);
+    }, {
+        authenticate: true,
+        body: z.object({
+            name: z.string().trim().min(2, "Must be at least 2 characters").max(100, "Cannot be over 100 characters"),
+            description: z.string().max(4000, "Cannot be over 4000 characters").optional()
+        })
     })
