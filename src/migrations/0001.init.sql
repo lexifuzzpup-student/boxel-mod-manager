@@ -28,12 +28,13 @@ CREATE TABLE mods (
 );
 
 CREATE TABLE mod_versions (
-    mod_version_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    mod_id INT REFERENCES mods(mod_id) NOT NULL,
-    version VARCHAR(20) NOT NULL,
+    mod_id INT REFERENCES mods(mod_id),
+    version VARCHAR(20),
     file_url VARCHAR(2048) NOT NULL,
     upload_timestamp TIMESTAMP NOT NULL,
-    last_modified_timestamp TIMESTAMP NOT NULL
+    last_modified_timestamp TIMESTAMP NOT NULL,
+
+    PRIMARY KEY (mod_id, version)
 );
 
 CREATE TABLE tags (
@@ -58,7 +59,10 @@ CREATE TABLE mod_upvotes (
 
 CREATE TABLE mod_version_downloads (
     mod_version_download_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    mod_version_id INT REFERENCES mod_versions(mod_version_id) NOT NULL,
+    mod_id INT,
+    version VARCHAR(20),
     user_id INT REFERENCES users(user_id) NOT NULL,
-    download_timestamp TIMESTAMP NOT NULL
+    download_timestamp TIMESTAMP NOT NULL,
+
+    FOREIGN KEY ( mod_id, version ) REFERENCES mod_versions ( mod_id, version )
 );

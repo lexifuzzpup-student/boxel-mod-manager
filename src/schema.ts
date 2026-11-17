@@ -32,7 +32,6 @@ export namespace DatabaseSchema {
 
     export type ModVersion = z.infer<typeof ModVersion>;
     export const ModVersion = z.object({
-        mod_version_id: z.int(),
         mod_id: z.int(),
         version: z.string(),
         file_url: z.string(),
@@ -62,7 +61,8 @@ export namespace DatabaseSchema {
     export type ModVersionDownload = z.infer<typeof ModVersionDownload>;
     export const ModVersionDownload = z.object({
         mod_version_download_id: z.int(),
-        mod_version_id: z.int(),
+        mod_id: z.int(),
+        version: z.string(),
         user_id: z.int(),
         download_timestamp: z.date()
     });
