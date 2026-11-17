@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import z, { ZodAny, ZodType } from "zod";
 import { API } from "../api";
 
-interface NetworkJsonResourceOptions<Schema> {
+export interface NetworkJsonResourceOptions<Schema> {
     url: string,
     retryInterval?: (attempt: number) => number,
     maxAttempts?: number,
@@ -13,7 +13,7 @@ interface NetworkJsonResourceOptions<Schema> {
     authorization?: string
 }
 
-type NetworkJsonResourceHook<Schema extends ZodType> = (
+export type NetworkJsonResourceHook<Schema extends ZodType> = (
     (
         { result: z.infer<Schema>, loaded: true } |
         { result: null, loaded: false }
