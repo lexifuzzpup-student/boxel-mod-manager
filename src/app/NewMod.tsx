@@ -43,7 +43,7 @@ export function NewMod() {
                         const mod = DatabaseSchema.Mod.parse(response.content);
 
                         console.log(mod);
-                        navigate("/");
+                        navigate("/mod/" + mod.mod_id);
                     }
                 }}
             >
