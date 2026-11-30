@@ -93,7 +93,6 @@ export function useNetworkJsonResource<Schema extends ZodType = ZodAny>({
             setLoaded(false);
             setResult(null);
             setError({ type: ApiError.UNKNOWN_ERROR });
-            setStatus(null);
 
             return false;
         }
@@ -132,5 +131,5 @@ export function useNetworkJsonResource<Schema extends ZodType = ZodAny>({
     }, [ seamless, url, schema, authorization ]);
 
     /* @ts-ignore-error */
-    return { result, loaded, reload, error };
+    return { result, status, loaded, reload, error };
 }

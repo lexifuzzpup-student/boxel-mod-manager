@@ -1,5 +1,5 @@
 import { ApiSchema, DatabaseSchema } from "@/schema";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useNetworkJsonResource } from "./hook/networkResource";
 
 export function ModDashboard({ session, user }: { session?: ApiSchema.UnencryptedSession, user?: DatabaseSchema.User }) {
@@ -10,14 +10,20 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
         url: "/api/mod/" + (modId ?? ""),
         schema: ApiSchema.Mod
     });
+
+    const isAuthor = mod.result && user && mod.result.author_id === user.user_id;
     
     return (
         <div className="modal" style={{ margin: "0.5rem", padding: "0.5rem" }}>
             {mod.result && <>
                 <h2>{mod.result.name}</h2>
-                <p>by {mod.result.author.username}{mod.result.author_id === user?.user_id ? <> (you!)</> : <></>}</p>
+                <p>by {mod.result.author.username}</p>
                 
                 <p>{mod.result.description}</p>
+
+                {isAuthor && <>
+                    <Link to={"/mod/" + modId + "/upload-version"}>Add version</Link>
+                </>}
             </>}
         </div>
     )

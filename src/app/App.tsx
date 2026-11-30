@@ -7,6 +7,7 @@ import { ApiSchema, DatabaseSchema } from "@/schema"
 import { useNetworkJsonResource } from "./hook/networkResource"
 import { NewMod } from "./NewMod"
 import { ModDashboard } from "./ModDashboard"
+import { ModVersionUpload } from "./ModVersionUpload"
 
 export function App() {
     const [ session, setSession ] = useLocalStorageJson("session", ApiSchema.UnencryptedSession);
@@ -25,6 +26,7 @@ export function App() {
             <Route path="/login" element={<Login onSessionCreated={session => setSession(session)} />} />
             <Route path="/new-mod" element={<NewMod />} />
             <Route path="/mod/:modId" element={<ModDashboard session={session} user={user.result} />} />
+            <Route path="/mod/:modId/upload-version" element={<ModVersionUpload session={session} user={user.result} />} />
         </Routes>
     </>
 }

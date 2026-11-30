@@ -78,5 +78,14 @@ export namespace ApiSchema {
     export type Mod = z.infer<typeof Mod>;
     export const Mod = DatabaseSchema.Mod.and(z.object({
         author: DatabaseSchema.User
-    }))
+    }));
+
+    export type ModVersion = z.infer<typeof ModVersion>;
+    export const ModVersion = z.object({
+        mod_id: z.int(),
+        version: z.string(),
+        file_url: z.string(),
+        upload_timestamp: z.coerce.date(),
+        last_modified_timestamp: z.coerce.date()
+    });
 }

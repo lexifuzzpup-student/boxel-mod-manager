@@ -161,3 +161,34 @@ export default new Elysia({ name: "api" })
             author
         });
     })
+    .post("/mod/:mod_id/version/:version", async ({ params, body, user }) => {
+        const [ mod ] = await sql<DatabaseSchema.Mod[]>`
+            SELECT * FROM mods
+            WHERE mod_id = ${params.mod_id}`;
+
+        if(!mod) return Response.json({ type: ApiError.MOD_NOT_FOUND }, { status: 404 });
+        if(mod.author_id != user.user_id) return Response.json({ type: ApiError.INSUFFICIENT_PERMISSIONS }, { status: 403 });
+
+        const [ modVersion ] = await sql<[ DatabaseSchema.ModVersion ]>`
+            INSERT INTO mod_versions (
+                mod_id,
+                version,
+                file_url,
+                upload_timestamp,
+                last_modified_timestamp
+            ) VALUES (
+                ${params.mod_id},
+                ${params.version},
+                ${body.file_url},
+                ${new Date},
+                ${new Date}
+            )
+            RETURNING *`;
+
+        return Response.json(modVersion);
+    }, {
+        authenticate: true,
+        body: z.object({
+            file_url: z.string().trim().nonempty()
+        })
+    })
