@@ -92,4 +92,14 @@ export namespace ApiSchema {
         author: DatabaseSchema.User.nullable(),
         versions: ModVersion.array()
     });
+
+    export type Mods = z.infer<typeof Mods>;
+    export const Mods = z.object({
+        mods: z.object({
+            mod_id: z.int(),
+            mod_name: z.string(),
+            author_id: z.int(),
+            author_name: z.string()
+        }).array()
+    })
 }

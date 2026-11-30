@@ -145,6 +145,20 @@ export default new Elysia({ name: "api" })
             description: z.preprocess(v => v ? v : null, z.string().max(4000, "Cannot be over 4000 characters").nullable())
         })
     })
+    .get("/mods", async () => {
+        const mods = await sql<ApiSchema.Mods["mods"]>`
+            SELECT
+                m.mod_id,
+                m.name as mod_name,
+                u.user_id as author_id,
+                u.username as author_name
+            FROM mods m
+            JOIN users u ON m.author_id = u.user_id`;
+        
+        return Response.json({
+            mods
+        } satisfies ApiSchema.Mods);
+    })
     .group("/mod/:modId", {
         params: z.object({
             modId: z.coerce.number()
