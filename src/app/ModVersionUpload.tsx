@@ -2,8 +2,8 @@ import { ApiError } from "@/errors";
 import { ApiSchema, DatabaseSchema } from "@/schema";
 import { useNavigate, useParams } from "react-router-dom";
 import { API } from "./api";
-import { FormField, useFormData } from "./component/forms";
-import { useNetworkJsonResource } from "./hook/networkResource";
+import { FormField, useFormData } from "react-lean-forms";
+import { useNetworkJsonResource } from "react-zod-networking";
 
 export function ModVersionUpload({ session, user }: { session?: ApiSchema.UnencryptedSession, user?: DatabaseSchema.User }) {
     const navigate = useNavigate();

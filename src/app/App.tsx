@@ -2,9 +2,9 @@ import { Link, Route, Routes } from "react-router-dom"
 import { Home } from "./Home"
 import { Register } from "./Register"
 import { Login } from "./Login"
-import { useLocalStorageJson } from "./hook/localStorage"
+import { useLocalStorageJson } from "react-zod-localstorage"
 import { ApiSchema, DatabaseSchema } from "@/schema"
-import { useNetworkJsonResource } from "./hook/networkResource"
+import { useNetworkJsonResource } from "react-zod-networking"
 import { NewMod } from "./NewMod"
 import { ModDashboard } from "./ModDashboard"
 import { ModVersionUpload } from "./ModVersionUpload"
@@ -21,10 +21,10 @@ export function App() {
         </nav>
         <h1 style={{ width: "100%", textAlign: "center" }}>Boxel Mod Manager{user.result && ` (Logged in as ${user.result?.username})`}</h1>
         <Routes>
-            <Route path="/" element={<Home user={user.result} />} />
+            <Route path="/" element={<Home session={session} user={user.result} />} />
             <Route path="/register" element={<Register onSessionCreated={session => setSession(session)} />} />
             <Route path="/login" element={<Login onSessionCreated={session => setSession(session)} />} />
-            <Route path="/new-mod" element={<NewMod />} />
+            <Route path="/new-mod" element={<NewMod session={session} user={user.result} />} />
             <Route path="/mod/:modId" element={<ModDashboard session={session} user={user.result} />} />
             <Route path="/mod/:modId/upload-version" element={<ModVersionUpload session={session} user={user.result} />} />
         </Routes>

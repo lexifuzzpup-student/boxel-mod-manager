@@ -1,6 +1,6 @@
 import { ApiSchema, DatabaseSchema } from "@/schema";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useNetworkJsonResource } from "./hook/networkResource";
+import { useNetworkJsonResource } from "react-zod-networking";
 
 export function ModDashboard({ session, user }: { session?: ApiSchema.UnencryptedSession, user?: DatabaseSchema.User }) {
     const navigate = useNavigate();

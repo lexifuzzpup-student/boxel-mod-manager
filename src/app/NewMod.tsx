@@ -1,13 +1,11 @@
-import { ApiSchema, DatabaseSchema } from "@/schema";
-import { useNavigate } from "react-router-dom";
-import { FormField, useFormData } from "./component/forms";
-import { useLocalStorageJson } from "./hook/localStorage";
-import { API } from "./api";
 import { ApiError } from "@/errors";
+import { ApiSchema, DatabaseSchema } from "@/schema";
+import { FormField, useFormData } from "react-lean-forms";
+import { useNavigate } from "react-router-dom";
+import { API } from "./api";
 
-export function NewMod() {
+export function NewMod({ session, user }: { session?: ApiSchema.UnencryptedSession, user?: DatabaseSchema.User }) {
     const navigate = useNavigate();
-    const [ session, setSession ] = useLocalStorageJson("session", ApiSchema.UnencryptedSession);
 
     const form = useFormData({
         name: "",

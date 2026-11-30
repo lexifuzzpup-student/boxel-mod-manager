@@ -2,7 +2,7 @@ import { ApiError } from "@/errors";
 import { ApiSchema } from "@/schema";
 import { useNavigate } from "react-router-dom";
 import { API } from "./api";
-import { FormField, useFormData } from "./component/forms";
+import { FormField, useFormData } from "react-lean-forms";
 
 export function Login({ onSessionCreated }: { onSessionCreated: (session: ApiSchema.UnencryptedSession) => void }) {
     const navigate = useNavigate();
