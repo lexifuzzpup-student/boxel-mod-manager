@@ -56,6 +56,8 @@ export default new Elysia({ name: "api" })
         }
     })
     .post("/register", async ({ body }) => {
+        if(body.email == "") body.email = null;
+        
         const [ existingUser ] = await sql<DatabaseSchema.User[]>`
             SELECT * FROM users
             WHERE username = ${body.username}`;
@@ -86,7 +88,7 @@ export default new Elysia({ name: "api" })
     }, {
         body: z.object({
             username: z.string().trim().min(4, "Must be at least 4 characters").max(50, "Cannot be over 50 characters"),
-            email: z.preprocess(v => v ? v : null, z.email("Must be a valid email").nullable()),
+            email: z.email("Must be a valid email").or(z.literal("")).nullable(),
             password: z.string().trim().min(4, "Must be at least 4 characters"),
             passwordConfirm: z.string().trim().min(4, "Must be at least 4 characters"),
         })

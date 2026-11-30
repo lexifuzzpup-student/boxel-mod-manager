@@ -6,7 +6,7 @@ CREATE TABLE users (
 CREATE TABLE logins (
     login_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id INT REFERENCES users(user_id) NOT NULL,
-    email VARCHAR(100) UNIQUE NULLS NOT DISTINCT,
+    email VARCHAR(100) UNIQUE,
     password VARCHAR(256)
 );
 
