@@ -9,6 +9,7 @@ import { NewMod } from "./NewMod"
 import { ModDashboard } from "./ModDashboard"
 import { ModVersionUpload } from "./ModVersionUpload"
 import { EditModVersion } from "./EditModVersion"
+import { UserDashboard } from "./UserDashboard"
 
 export function App() {
     const [ session, setSession ] = useLocalStorageJson("session", ApiSchema.UnencryptedSession);
@@ -31,6 +32,7 @@ export function App() {
             <Route path="/mod/:modId" element={<ModDashboard session={session} user={user.result} />} />
             <Route path="/mod/:modId/upload-version" element={<ModVersionUpload session={session} user={user.result} />} />
             <Route path="/mod/:modId/version/:versionId" element={<EditModVersion session={session} user={user.result} />} />
+            <Route path="/user/:userId" element={<UserDashboard session={session} user={user.result} />} />
         </Routes>
     </>
 }

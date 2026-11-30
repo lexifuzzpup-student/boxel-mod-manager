@@ -133,6 +133,20 @@ export default new Elysia({ name: "api" })
     }, {
         authenticate: true
     })
+    .get("/user/:userId", async ({ params }) => {
+        const [ userRecord ] = await sql<[ DatabaseSchema.User ]>`
+            SELECT *
+            FROM users
+            WHERE user_id = ${params.userId}`;
+        
+        if(userRecord == null) return Response.json({ type: ApiError.USER_NOT_FOUND }, { status: 404 });
+
+        return Response.json(userRecord);
+    }, {
+        params: z.object({
+            userId: z.coerce.number()
+        })
+    })
     .post("/mod/create", async ({ user, body }) => {
         const [ mod ] = await sql<[ DatabaseSchema.Mod ]>`
             INSERT INTO mods ( name, description, author_id )
@@ -147,8 +161,15 @@ export default new Elysia({ name: "api" })
             description: z.preprocess(v => v ? v : null, z.string().max(4000, "Cannot be over 4000 characters").nullable())
         })
     })
-    .get("/mods", async () => {
-        const mods = await sql<ApiSchema.Mods["mods"]>`
+    .route("GET", "/mods", async ({ query }) => {
+        const where = new Array<string>;
+        const params = new Array<any>;
+
+        if(query.author != null) {
+            where.push(`m.author_id = $${params.push(query.author)}`);
+        }
+
+        let sqlQuery = `
             SELECT
                 m.mod_id,
                 m.name as mod_name,
@@ -158,7 +179,10 @@ export default new Elysia({ name: "api" })
             FROM mods m
             JOIN users u ON m.author_id = u.user_id
             JOIN mod_versions v ON v.mod_id = m.mod_id
-            GROUP BY m.mod_id, u.user_id`;
+            ${where.length > 0 ? "WHERE " + where.map(v => `(${v})`).join(" AND ") : ""}
+            GROUP BY m.mod_id, u.user_id
+        `
+        const mods = await sql.unsafe<ApiSchema.Mods["mods"]>(sqlQuery, params);
         
         // postgres.js is returning this as a number because it's a 64-bit int
         for(const mod of mods) mod.version_count = +mod.version_count;
@@ -166,6 +190,10 @@ export default new Elysia({ name: "api" })
         return Response.json({
             mods
         } satisfies ApiSchema.Mods);
+    }, {
+        query: z.object({
+            author: z.coerce.number().optional()
+        })
     })
     .group("/mod/:modId", {
         params: z.object({

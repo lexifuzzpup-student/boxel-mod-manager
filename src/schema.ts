@@ -103,4 +103,10 @@ export namespace ApiSchema {
             version_count: z.int()
         }).array()
     })
+
+    export type User = z.infer<typeof User>;
+    export const User = z.object({
+        user_id: z.int(),
+        username: z.string()
+    })
 }
