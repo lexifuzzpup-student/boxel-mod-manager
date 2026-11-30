@@ -57,7 +57,7 @@ export default new Elysia({ name: "api" })
     })
     .post("/register", async ({ body }) => {
         if(body.email == "") body.email = null;
-        
+
         const [ existingUser ] = await sql<DatabaseSchema.User[]>`
             SELECT * FROM users
             WHERE username = ${body.username}`;
@@ -149,19 +149,16 @@ export default new Elysia({ name: "api" })
     })
     .get("/mods", async () => {
         const mods = await sql<ApiSchema.Mods["mods"]>`
-            SELECT * FROM (
-                SELECT
-                    m.mod_id,
-                    m.name as mod_name,
-                    u.user_id as author_id,
-                    u.username as author_name,
-                    COUNT(v.version) as version_count
-                FROM mods m
-                JOIN users u ON m.author_id = u.user_id
-                JOIN mod_versions v ON v.mod_id = m.mod_id
-                GROUP BY m.mod_id, u.user_id
-            )
-                WHERE version_count > 0`;
+            SELECT
+                m.mod_id,
+                m.name as mod_name,
+                u.user_id as author_id,
+                u.username as author_name,
+                COUNT(v.version) as version_count
+            FROM mods m
+            JOIN users u ON m.author_id = u.user_id
+            JOIN mod_versions v ON v.mod_id = m.mod_id
+            GROUP BY m.mod_id, u.user_id`;
         
         // postgres.js is returning this as a number because it's a 64-bit int
         for(const mod of mods) mod.version_count = +mod.version_count;
