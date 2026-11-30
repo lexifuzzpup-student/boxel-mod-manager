@@ -19,8 +19,8 @@ export function App() {
             <Link to="/">Home</Link>
             <div className="spacer"></div>
             { user.result
-                ? <Link to="/user/">{user.result.username}</Link>
-                : <Link to="/login">Login</Link>
+                ? <span>Logged in as <Link to={"/user/" + user.result.user_id}>{user.result.username}</Link></span>
+                : <span>Not logged in. <Link to="/login">Login</Link></span>
             }
         </nav>
         <Routes>

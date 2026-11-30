@@ -15,6 +15,7 @@ export function Register({ onSessionCreated }: { onSessionCreated: (session: Api
     });
 
     return <div className="page">
+        <h1>Register a new account</h1>
         <form
             onSubmit={async e => {
                 e.preventDefault();
@@ -46,7 +47,6 @@ export function Register({ onSessionCreated }: { onSessionCreated: (session: Api
                 }
             }}
         >
-            <h1>Register a new account</h1>
             <FormField type="text" displayName="Username" field={form.fields.username} required />
             <FormField type="text" displayName="Email" field={form.fields.email} />
             <FormField type="text" displayName="Password" field={form.fields.password} required />

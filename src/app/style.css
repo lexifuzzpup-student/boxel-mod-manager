@@ -1,0 +1,79 @@
+html, body, #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+nav {
+    padding: 0.25rem 0.5rem;
+    display: flex;
+    flex-direction: row;
+    gap: 0.5ch;
+
+    .spacer {
+        flex-grow: 1;
+    }
+}
+
+.page {
+    padding: 0.5rem;
+    box-sizing: border-box;
+}
+
+span.error {
+    color: red;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+
+    width: min(24rem, 100%);
+
+    .form-field {
+        display: grid;
+        grid-template-rows: max-content 1fr;
+
+        width: 100%;
+
+        input.error {
+            border-color: red;
+        }
+    }
+
+    input[type="submit"] {
+        width: 12rem;
+    }
+}
+
+input, textarea, button {
+    border: 1px solid black;
+    padding: 0.1rem 0.2rem;
+}
+
+table {
+    border-spacing: 0;
+    td, th {
+        &:first-child {
+            padding-left: 0.5rem;
+        }
+        &:last-child {
+            padding-right: 0.5rem;
+        }
+    }
+    tbody {
+        td {
+            border-top: 1px solid black;
+        }
+        tr:nth-child(even) {
+            background: #eee;
+        }
+        tr:last-child {
+            td {
+                border-bottom: 1px solid black;
+            }
+        }
+    }
+}

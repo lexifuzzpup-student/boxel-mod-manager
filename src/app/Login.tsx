@@ -13,6 +13,7 @@ export function Login({ onSessionCreated }: { onSessionCreated: (session: ApiSch
     });
 
     return <div className="page">
+        <h1>Log into an existing account</h1>
         <form
             onSubmit={async e => {
                 e.preventDefault();
@@ -47,7 +48,6 @@ export function Login({ onSessionCreated }: { onSessionCreated: (session: ApiSch
                 }
             }}
         >
-            <h1>Log into an existing account</h1>
             <FormField type="text" displayName="Username or Email" field={form.fields.username} required />
             <FormField type="text" displayName="Password" field={form.fields.password} required />
             <FormSubmit text="Login" />
