@@ -1,9 +1,8 @@
 import { ApiError } from "@/errors";
 import { ApiSchema, DatabaseSchema } from "@/schema";
-import { useNavigate, useParams } from "react-router-dom";
-import { API } from "./api";
 import { FormField, useFormData } from "react-lean-forms";
-import { useNetworkJsonResource } from "react-zod-networking";
+import { useNavigate, useParams } from "react-router-dom";
+import { NetworkResource, useNetworkJsonResource } from "react-zod-networking";
 
 export function ModVersionUpload({ session, user }: { session?: ApiSchema.UnencryptedSession, user?: DatabaseSchema.User }) {
     const navigate = useNavigate();
@@ -28,7 +27,7 @@ export function ModVersionUpload({ session, user }: { session?: ApiSchema.Unencr
                     onSubmit={async event => {
                         event.preventDefault();
 
-                        const response = await API.post("/api/mod/" + modId + "/version/" + form.fields.version.value, {
+                        const response = await NetworkResource.post("/api/mod/" + modId + "/version/" + form.fields.version.value, {
                             authorization: session?.token,
                             data: {
                                 file_url: form.fields.file_url.value
@@ -42,9 +41,7 @@ export function ModVersionUpload({ session, user }: { session?: ApiSchema.Unencr
                                 form.getField(error.path[0])?.setError(error.message ?? "Error");
                             }
                         } else {
-                            const modVersion = ApiSchema.ModVersion.parse(response.content);
-
-                            console.log(modVersion);
+                            navigate("/mod/" + modId);
                         }
                     }}
                 >

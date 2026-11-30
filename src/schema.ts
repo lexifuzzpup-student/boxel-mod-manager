@@ -89,6 +89,7 @@ export namespace ApiSchema {
         mod_id: z.int(),
         name: z.string(),
         description: z.string().nullable(),
-        author: DatabaseSchema.User.nullable()
+        author: DatabaseSchema.User.nullable(),
+        versions: ModVersion.array()
     });
 }

@@ -1,8 +1,8 @@
 import { ApiError } from "@/errors";
 import { ApiSchema } from "@/schema";
-import { useNavigate } from "react-router-dom";
-import { API } from "./api";
 import { FormField, useFormData } from "react-lean-forms";
+import { useNavigate } from "react-router-dom";
+import { NetworkResource } from "react-zod-networking";
 
 export function Register({ onSessionCreated }: { onSessionCreated: (session: ApiSchema.UnencryptedSession) => void }) {
     const navigate = useNavigate();
@@ -21,7 +21,7 @@ export function Register({ onSessionCreated }: { onSessionCreated: (session: Api
                 form.clearErrors();
                 const data = form.toJson();
 
-                const response = await API.post("/api/register", { data });
+                const response = await NetworkResource.post("/api/register", { data });
 
 
                 if(response.error) {

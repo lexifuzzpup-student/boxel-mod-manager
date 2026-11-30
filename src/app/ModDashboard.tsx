@@ -21,6 +21,21 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
                 
                 <p>{mod.result.description}</p>
 
+                <h2>Versions</h2>
+                <ul>
+                    { mod.result.versions.map(version => (
+                        <li key={version.version}>
+                            <span>{version.version}</span>
+                            {" \u2014 "}
+                            { isAuthor && <>
+                                <Link to={"/mod/" + modId + "/version/" + encodeURIComponent(version.version)}>Edit</Link>
+                                {" "}
+                            </> }
+                            <button>Download</button>
+                        </li>
+                    )) }
+                </ul>
+
                 {isAuthor && <>
                     <Link to={"/mod/" + modId + "/upload-version"}>Add version</Link>
                 </>}

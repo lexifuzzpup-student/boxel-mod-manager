@@ -175,16 +175,22 @@ export default new Elysia({ name: "api" })
                 SELECT * FROM users
                 WHERE user_id = ${mod.author_id}`;
 
+            const versions = await sql<DatabaseSchema.ModVersion[]>`
+                SELECT * FROM mod_versions
+                WHERE mod_id = ${mod.mod_id}`;
+
             return Response.json({
                 mod_id: mod.mod_id,
                 description: mod.description,
                 name: mod.name,
-                author: author ?? null
+                author: author ?? null,
+                versions
             } satisfies ApiSchema.Mod);
         }, {
             getMod: true
         })
         .post("/version/:version", async ({ params, body }) => {
+            console.log(params);
             const [ modVersion ] = await sql<[ DatabaseSchema.ModVersion ]>`
                 INSERT INTO mod_versions (
                     mod_id,

@@ -2,7 +2,7 @@ import { ApiError } from "@/errors";
 import { ApiSchema, DatabaseSchema } from "@/schema";
 import { FormField, useFormData } from "react-lean-forms";
 import { useNavigate } from "react-router-dom";
-import { API } from "./api";
+import { NetworkResource } from "react-zod-networking";
 
 export function NewMod({ session, user }: { session?: ApiSchema.UnencryptedSession, user?: DatabaseSchema.User }) {
     const navigate = useNavigate();
@@ -20,7 +20,7 @@ export function NewMod({ session, user }: { session?: ApiSchema.UnencryptedSessi
                 onSubmit={async (event) => {
                     event.preventDefault();
 
-                    const response = await API.post("/api/mod/create", {
+                    const response = await NetworkResource.post("/api/mod/create", {
                         authorization: session?.token,
                         data: form.toJson()
                     })
