@@ -35,6 +35,12 @@ export function Register({ onSessionCreated }: { onSessionCreated: (session: Api
                             field.setError(error.message ?? "Error");
                             return;
                         }
+                    } else if(type === ApiError.USERNAME_TAKEN) {
+                        form.fields.username.setError("Username taken");
+                        return;
+                    } else if(type === ApiError.EMAIL_TAKEN) {
+                        form.fields.email.setError("Email taken");
+                        return;
                     }
 
                     console.error(response);

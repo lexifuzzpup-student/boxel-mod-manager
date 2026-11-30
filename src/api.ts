@@ -56,6 +56,20 @@ export default new Elysia({ name: "api" })
         }
     })
     .post("/register", async ({ body }) => {
+        const [ existingUser ] = await sql<DatabaseSchema.User[]>`
+            SELECT * FROM users
+            WHERE username = ${body.username}`;
+
+        if(existingUser) return Response.json({ type: ApiError.USERNAME_TAKEN }, { status: 409 });
+        
+        if(body.email != null) {
+            const [ existingLogin ] = await sql<DatabaseSchema.Login[]>`
+                SELECT * FROM logins
+                WHERE email = ${body.email}`;
+
+            if(existingLogin) return Response.json({ type: ApiError.EMAIL_TAKEN }, { status: 409 });
+        }
+
         const [ userRecord ] = await sql<[DatabaseSchema.User]>`
             INSERT INTO users ( username )
             VALUES ( ${body.username} )
@@ -65,14 +79,14 @@ export default new Elysia({ name: "api" })
 
         await sql`
             INSERT INTO logins ( user_id, email, password )
-            VALUES ( ${userRecord.user_id}, ${body.email ?? null}, ${hashedPassword} )`;
+            VALUES ( ${userRecord.user_id}, ${body.email}, ${hashedPassword} )`;
 
         const session = await createSession(userRecord.user_id, 60 * 24);
         return Response.json(session);
     }, {
         body: z.object({
             username: z.string().trim().min(4, "Must be at least 4 characters").max(50, "Cannot be over 50 characters"),
-            email: z.email("Must be a valid email").or(z.literal("")).optional(),
+            email: z.preprocess(v => v ? v : null, z.email("Must be a valid email").nullable()),
             password: z.string().trim().min(4, "Must be at least 4 characters"),
             passwordConfirm: z.string().trim().min(4, "Must be at least 4 characters"),
         })
@@ -120,7 +134,7 @@ export default new Elysia({ name: "api" })
     .post("/mod/create", async ({ user, body }) => {
         const [ mod ] = await sql<[ DatabaseSchema.Mod ]>`
             INSERT INTO mods ( name, description, author_id )
-            VALUES ( ${body.name}, ${body.description || null}, ${user.user_id} )
+            VALUES ( ${body.name}, ${body.description}, ${user.user_id} )
             RETURNING *`;
 
         return Response.json(mod);
@@ -128,7 +142,7 @@ export default new Elysia({ name: "api" })
         authenticate: true,
         body: z.object({
             name: z.string().trim().min(2, "Must be at least 2 characters").max(100, "Cannot be over 100 characters"),
-            description: z.string().max(4000, "Cannot be over 4000 characters").optional()
+            description: z.preprocess(v => v ? v : null, z.string().max(4000, "Cannot be over 4000 characters").nullable())
         })
     })
     .get("/mod/:mod_id", async ({ params }) => {

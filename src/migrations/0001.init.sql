@@ -1,17 +1,13 @@
 CREATE TABLE users (
     user_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    username VARCHAR(50) NOT NULL,
-
-    UNIQUE(username)
+    username VARCHAR(50) NOT NULL UNIQUE
 );
 
 CREATE TABLE logins (
     login_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id INT REFERENCES users(user_id) NOT NULL,
-    email VARCHAR(100),
-    password VARCHAR(256),
-
-    UNIQUE(email)
+    email VARCHAR(100) UNIQUE NULLS NOT DISTINCT,
+    password VARCHAR(256)
 );
 
 CREATE TABLE sessions (
