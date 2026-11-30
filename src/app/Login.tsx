@@ -26,13 +26,7 @@ export function Login({ onSessionCreated }: { onSessionCreated: (session: ApiSch
                     const { type, error } = response.error;
 
                     if(type === ApiError.VALIDATION) {
-                        const fieldName = error.path.join(".");
-                        const field = form.getField(fieldName);
-
-                        if(field != null) {
-                            field.setError(error.message ?? "Error");
-                            return;
-                        }
+                        form.getField(error.path[0])?.setError(error.message ?? "Error");
                     } else if(type === ApiError.USER_NOT_FOUND) {
                         form.fields.username.setError("Cannot find username or email");
                         return;

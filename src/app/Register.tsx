@@ -28,13 +28,7 @@ export function Register({ onSessionCreated }: { onSessionCreated: (session: Api
                     const { type, error } = response.error;
 
                     if(type === ApiError.VALIDATION) {
-                        const fieldName = error.path.join(".");
-                        const field = form.getField(fieldName);
-
-                        if(field != null) {
-                            field.setError(error.message ?? "Error");
-                            return;
-                        }
+                        form.getField(error.path[0])?.setError(error.message ?? "Error");
                     } else if(type === ApiError.USERNAME_TAKEN) {
                         form.fields.username.setError("Username taken");
                         return;

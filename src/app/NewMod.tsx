@@ -29,13 +29,7 @@ export function NewMod({ session, user }: { session?: ApiSchema.UnencryptedSessi
                         const { type, error } = response.error;
                         
                         if(type === ApiError.VALIDATION) {
-                            const fieldName = error.path.join(".");
-                            const field = form.getField(fieldName);
-    
-                            if(field != null) {
-                                field.setError(error.message ?? "Error");
-                                return;
-                            }
+                            form.getField(error.path[0])?.setError(error.message ?? "Error");
                         }
                     } else {
                         const mod = DatabaseSchema.Mod.parse(response.content);

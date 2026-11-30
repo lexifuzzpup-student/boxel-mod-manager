@@ -39,13 +39,7 @@ export function ModVersionUpload({ session, user }: { session?: ApiSchema.Unencr
                             const { type, error } = response.error;
 
                             if(type === ApiError.VALIDATION) {
-                                const fieldName = error.path.join(".");
-                                const field = form.getField(fieldName);
-
-                                if(field != null) {
-                                    field.setError(error.message ?? "Error");
-                                    return;
-                                }
+                                form.getField(error.path[0])?.setError(error.message ?? "Error");
                             }
                         } else {
                             const modVersion = ApiSchema.ModVersion.parse(response.content);
