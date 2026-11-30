@@ -239,6 +239,23 @@ export default new Elysia({ name: "api" })
         }, {
             getMod: true
         })
+        .patch("", async ({ body, mod }) => {
+            if(body.description === "") body.description = null;
+            
+            const [ updatedMod ] = await sql<[DatabaseSchema.Mod]>`
+                UPDATE mods
+                SET name = ${body.name},
+                    description = ${body.description}
+                RETURNING *`;
+            
+            return Response.json(updatedMod);
+        }, {
+            needsModAuthor: true,
+            body: z.object({
+                name: z.string().trim().min(2, "Must be at least 2 characters").max(100, "Cannot be over 100 characters"),
+                description: z.string().max(4000, "Cannot be over 4000 characters").nullable()
+            })
+        })
         .group("/version/:version", {
             params: z.object({
                 version: z.string()
