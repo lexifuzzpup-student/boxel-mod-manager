@@ -99,7 +99,8 @@ export namespace ApiSchema {
             mod_id: z.int(),
             mod_name: z.string(),
             author_id: z.int(),
-            author_name: z.string()
+            author_name: z.string(),
+            version_count: z.int()
         }).array()
     })
 }

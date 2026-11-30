@@ -147,13 +147,22 @@ export default new Elysia({ name: "api" })
     })
     .get("/mods", async () => {
         const mods = await sql<ApiSchema.Mods["mods"]>`
-            SELECT
-                m.mod_id,
-                m.name as mod_name,
-                u.user_id as author_id,
-                u.username as author_name
-            FROM mods m
-            JOIN users u ON m.author_id = u.user_id`;
+            SELECT * FROM (
+                SELECT
+                    m.mod_id,
+                    m.name as mod_name,
+                    u.user_id as author_id,
+                    u.username as author_name,
+                    COUNT(v.version) as version_count
+                FROM mods m
+                JOIN users u ON m.author_id = u.user_id
+                JOIN mod_versions v ON v.mod_id = m.mod_id
+                GROUP BY m.mod_id, u.user_id
+            )
+                WHERE version_count > 0`;
+        
+        // postgres.js is returning this as a number because it's a 64-bit int
+        for(const mod of mods) mod.version_count = +mod.version_count;
         
         return Response.json({
             mods
@@ -203,32 +212,65 @@ export default new Elysia({ name: "api" })
         }, {
             getMod: true
         })
-        .post("/version/:version", async ({ params, body }) => {
-            console.log(params);
-            const [ modVersion ] = await sql<[ DatabaseSchema.ModVersion ]>`
-                INSERT INTO mod_versions (
-                    mod_id,
-                    version,
-                    file_url,
-                    upload_timestamp,
-                    last_modified_timestamp
-                ) VALUES (
-                    ${params.modId},
-                    ${params.version},
-                    ${body.file_url},
-                    ${new Date},
-                    ${new Date}
-                )
-                RETURNING *`;
-
-            return Response.json(modVersion);
-        }, {
-            needsModAuthor: true,
-            body: z.object({
-                file_url: z.string().trim().nonempty()
-            }),
+        .group("/version/:version", {
             params: z.object({
                 version: z.string()
             })
-        })
+        }, app => app
+            .macro("getVersion", {
+                async resolve({ params, status }) {
+                    const [ modVersion ] = await sql<[ DatabaseSchema.ModVersion ]>`
+                        SELECT * FROM mod_versions
+                        WHERE mod_id = ${params.modId} AND version = ${params.version}`;
+                    
+                    if(modVersion == null) return status(404, { type: ApiError.VERSION_NOT_FOUND });
+
+                    return { modVersion };
+                }
+            })
+            .get("", async ({ modVersion }) => {
+                return Response.json(modVersion);
+            }, {
+                getVersion: true
+            })
+            .patch("", async ({ body, modVersion }) => {
+                const [ updatedVersion ] = await sql<[DatabaseSchema.ModVersion]>`
+                    UPDATE mod_versions
+                    SET file_url = ${body.file_url}
+                    WHERE mod_id = ${modVersion.mod_id} AND version = ${modVersion.version}
+                    RETURNING *`;
+                
+                return updatedVersion satisfies ApiSchema.ModVersion
+            }, {
+                getVersion: true,
+                needsModAuthor: true,
+                body: z.object({
+                    file_url: z.string().trim().nonempty()
+                })
+            })
+            .post("", async ({ params, body }) => {
+                const [ modVersion ] = await sql<[ DatabaseSchema.ModVersion ]>`
+                    INSERT INTO mod_versions (
+                        mod_id,
+                        version,
+                        file_url,
+                        upload_timestamp,
+                        last_modified_timestamp
+                    ) VALUES (
+                        ${params.modId},
+                        ${params.version},
+                        ${body.file_url},
+                        ${new Date},
+                        ${new Date}
+                    )
+                    RETURNING *`;
+
+                return Response.json(modVersion);
+            }, {
+                needsModAuthor: true,
+                body: z.object({
+                    file_url: z.string().trim().nonempty()
+                })
+            })
+        )
     )
