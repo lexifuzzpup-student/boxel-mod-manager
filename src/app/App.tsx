@@ -17,10 +17,12 @@ export function App() {
     return <>
         <nav>
             <Link to="/">Home</Link>
-            <Link to="/register">Register</Link>
-            <Link to="/login">Login</Link>
+            <div className="spacer"></div>
+            { user.result
+                ? <Link to="/user/">{user.result.username}</Link>
+                : <Link to="/login">Login</Link>
+            }
         </nav>
-        <h1 style={{ width: "100%", textAlign: "center" }}>Boxel Mod Manager{user.result && ` (Logged in as ${user.result?.username})`}</h1>
         <Routes>
             <Route path="/" element={<Home session={session} user={user.result} />} />
             <Route path="/register" element={<Register onSessionCreated={session => setSession(session)} />} />

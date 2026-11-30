@@ -13,40 +13,38 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
 
     const isAuthor = mod.result && user && mod.result.author?.user_id === user.user_id;
     
-    return (
-        <div className="modal" style={{ margin: "0.5rem", padding: "0.5rem" }}>
-            {mod.result && <>
-                <h2>{mod.result.name}</h2>
-                <p>by {mod.result.author?.username}</p>
-                
-                <p>{mod.result.description}</p>
+    return <div className="page">
+        {mod.result && <>
+            <h2>{mod.result.name}</h2>
+            <p>by {mod.result.author?.username}</p>
+            
+            <p>{mod.result.description}</p>
 
-                <h2>Versions</h2>
-                <table style={{ width: "100%" }}>
-                    <thead style={{ textAlign: "left" }}>
-                        <tr>
-                            <th style={{ width: "100%" }}>Version</th>
-                            <th>Action</th>
+            <h2>Versions</h2>
+            <table style={{ width: "100%" }}>
+                <thead style={{ textAlign: "left" }}>
+                    <tr>
+                        <th style={{ width: "100%" }}>Version</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    { mod.result.versions.map(version => (
+                        <tr key={version.version}>
+                            <td>{version.version}</td>
+                            
+                            <td style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
+                                <a href={version.file_url} target="_blank">Download</a>
+                                { isAuthor && <Link to={"/mod/" + modId + "/version/" + encodeURIComponent(version.version)}>Edit</Link> }
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        { mod.result.versions.map(version => (
-                            <tr key={version.version}>
-                                <td>{version.version}</td>
-                                
-                                <td style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
-                                    <a href={version.file_url} target="_blank">Download</a>
-                                    { isAuthor && <Link to={"/mod/" + modId + "/version/" + encodeURIComponent(version.version)}>Edit</Link> }
-                                </td>
-                            </tr>
-                        )) }
-                    </tbody>
-                </table>
+                    )) }
+                </tbody>
+            </table>
 
-                {isAuthor && <>
-                    <Link to={"/mod/" + modId + "/upload-version"}>Add version</Link>
-                </>}
+            {isAuthor && <>
+                <Link to={"/mod/" + modId + "/upload-version"}>Add version</Link>
             </>}
-        </div>
-    )
+        </>}
+    </div>
 }

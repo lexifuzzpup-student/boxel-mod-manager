@@ -12,37 +12,35 @@ export function NewMod({ session, user }: { session?: ApiSchema.UnencryptedSessi
         description: ""
     });
     
-    return (
-        <div className="modal" style={{ margin: "0.5rem", padding: "0.5rem" }}>
-            <h2>Create a new mod</h2>
+    return <div className="page">
+        <h2>Create a new mod</h2>
 
-            <form
-                onSubmit={async (event) => {
-                    event.preventDefault();
+        <form
+            onSubmit={async (event) => {
+                event.preventDefault();
 
-                    const response = await NetworkResource.post("/api/mod/create", {
-                        authorization: session?.token,
-                        data: form.toJson()
-                    })
+                const response = await NetworkResource.post("/api/mod/create", {
+                    authorization: session?.token,
+                    data: form.toJson()
+                })
 
-                    if(response.error) {
-                        const { type, error } = response.error;
-                        
-                        if(type === ApiError.VALIDATION) {
-                            form.getField(error.path[0])?.setError(error.message ?? "Error");
-                        }
-                    } else {
-                        const mod = DatabaseSchema.Mod.parse(response.content);
-
-                        console.log(mod);
-                        navigate("/mod/" + mod.mod_id);
+                if(response.error) {
+                    const { type, error } = response.error;
+                    
+                    if(type === ApiError.VALIDATION) {
+                        form.getField(error.path[0])?.setError(error.message ?? "Error");
                     }
-                }}
-            >
-                <FormField type="text" displayName="Name" field={form.fields.name} required />
-                <FormField type="textarea" displayName="Description" field={form.fields.description} />
-                <input type="submit" value="Create mod" />
-            </form>
-        </div>
-    )
+                } else {
+                    const mod = DatabaseSchema.Mod.parse(response.content);
+
+                    console.log(mod);
+                    navigate("/mod/" + mod.mod_id);
+                }
+            }}
+        >
+            <FormField type="text" displayName="Name" field={form.fields.name} required />
+            <FormField type="textarea" displayName="Description" field={form.fields.description} />
+            <input type="submit" value="Create mod" />
+        </form>
+    </div>
 }

@@ -1,7 +1,7 @@
 import { ApiError } from "@/errors";
 import { ApiSchema } from "@/schema";
-import { FormField, useFormData } from "react-lean-forms";
-import { useNavigate } from "react-router-dom";
+import { FormField, FormSubmit, useFormData } from "react-lean-forms";
+import { Link, useNavigate } from "react-router-dom";
 import { NetworkResource } from "react-zod-networking";
 
 export function Register({ onSessionCreated }: { onSessionCreated: (session: ApiSchema.UnencryptedSession) => void }) {
@@ -14,7 +14,7 @@ export function Register({ onSessionCreated }: { onSessionCreated: (session: Api
         passwordConfirm: ""
     });
 
-    return <>
+    return <div className="page">
         <form
             onSubmit={async e => {
                 e.preventDefault();
@@ -51,7 +51,8 @@ export function Register({ onSessionCreated }: { onSessionCreated: (session: Api
             <FormField type="text" displayName="Email" field={form.fields.email} />
             <FormField type="text" displayName="Password" field={form.fields.password} required />
             <FormField type="text" displayName="Confirm Password" field={form.fields.passwordConfirm} required />
-            <input type="submit" value="Register" />
+            <FormSubmit text="Register" />
+            <div>Already have an account? <Link to="/login">Log in</Link></div>
         </form>
-    </>
+    </div>
 }

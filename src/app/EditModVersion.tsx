@@ -30,37 +30,35 @@ export function EditModVersion({ session, user }: { session?: ApiSchema.Unencryp
 
     if(!version.result) return <></>;
     
-    return (
-        <div className="modal" style={{ margin: "0.5rem", padding: "0.5rem" }}>
-            {mod.result && version.result && <>
-                <h2>Edit Version {version.result.version} for {mod.result.name}</h2>
+    return <div className="page">
+        {mod.result && version.result && <>
+            <h2>Edit Version {version.result.version} for {mod.result.name}</h2>
 
-                <form
-                    onSubmit={async event => {
-                        event.preventDefault();
+            <form
+                onSubmit={async event => {
+                    event.preventDefault();
 
-                        const response = await NetworkResource.patch("/api/mod/" + modId + "/version/" + encodeURIComponent(version.result!.version), {
-                            authorization: session?.token,
-                            data: {
-                                file_url: form.fields.file_url.value
-                            }
-                        });
-
-                        if(response.error) {
-                            const { type, error } = response.error;
-
-                            if(type === ApiError.VALIDATION) {
-                                form.getField(error.path[0])?.setError(error.message ?? "Error");
-                            }
-                        } else {
-                            navigate("/mod/" + modId);
+                    const response = await NetworkResource.patch("/api/mod/" + modId + "/version/" + encodeURIComponent(version.result!.version), {
+                        authorization: session?.token,
+                        data: {
+                            file_url: form.fields.file_url.value
                         }
-                    }}
-                >
-                    <FormField field={form.fields.file_url} displayName="File URL" type="url" required />
-                    <input type="submit" value="Update" />
-                </form>
-            </>}
-        </div>
-    )
+                    });
+
+                    if(response.error) {
+                        const { type, error } = response.error;
+
+                        if(type === ApiError.VALIDATION) {
+                            form.getField(error.path[0])?.setError(error.message ?? "Error");
+                        }
+                    } else {
+                        navigate("/mod/" + modId);
+                    }
+                }}
+            >
+                <FormField field={form.fields.file_url} displayName="File URL" type="url" required />
+                <input type="submit" value="Update" />
+            </form>
+        </>}
+    </div>
 }

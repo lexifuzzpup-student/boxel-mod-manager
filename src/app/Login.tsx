@@ -1,7 +1,7 @@
 import { ApiError } from "@/errors";
 import { ApiSchema } from "@/schema";
-import { useNavigate } from "react-router-dom";
-import { FormField, useFormData } from "react-lean-forms";
+import { Link, useNavigate } from "react-router-dom";
+import { FormField, FormSubmit, useFormData } from "react-lean-forms";
 import { NetworkResource } from "react-zod-networking";
 
 export function Login({ onSessionCreated }: { onSessionCreated: (session: ApiSchema.UnencryptedSession) => void }) {
@@ -12,7 +12,7 @@ export function Login({ onSessionCreated }: { onSessionCreated: (session: ApiSch
         password: ""
     });
 
-    return <>
+    return <div className="page">
         <form
             onSubmit={async e => {
                 e.preventDefault();
@@ -50,7 +50,8 @@ export function Login({ onSessionCreated }: { onSessionCreated: (session: ApiSch
             <h1>Log into an existing account</h1>
             <FormField type="text" displayName="Username or Email" field={form.fields.username} required />
             <FormField type="text" displayName="Password" field={form.fields.password} required />
-            <input type="submit" value="Login" />
+            <FormSubmit text="Login" />
+            <div>Don't have an account? <Link to="/register">Register</Link></div>
         </form>
-    </>
+    </div>
 }
