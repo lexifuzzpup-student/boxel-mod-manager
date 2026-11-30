@@ -11,13 +11,13 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
         schema: ApiSchema.Mod
     });
 
-    const isAuthor = mod.result && user && mod.result.author_id === user.user_id;
+    const isAuthor = mod.result && user && mod.result.author?.user_id === user.user_id;
     
     return (
         <div className="modal" style={{ margin: "0.5rem", padding: "0.5rem" }}>
             {mod.result && <>
                 <h2>{mod.result.name}</h2>
-                <p>by {mod.result.author.username}</p>
+                <p>by {mod.result.author?.username}</p>
                 
                 <p>{mod.result.description}</p>
 

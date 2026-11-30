@@ -75,11 +75,6 @@ export namespace ApiSchema {
         expiration: z.coerce.date()
     });
 
-    export type Mod = z.infer<typeof Mod>;
-    export const Mod = DatabaseSchema.Mod.and(z.object({
-        author: DatabaseSchema.User
-    }));
-
     export type ModVersion = z.infer<typeof ModVersion>;
     export const ModVersion = z.object({
         mod_id: z.int(),
@@ -87,5 +82,13 @@ export namespace ApiSchema {
         file_url: z.string(),
         upload_timestamp: z.coerce.date(),
         last_modified_timestamp: z.coerce.date()
+    });
+
+    export type Mod = z.infer<typeof Mod>;
+    export const Mod = z.object({
+        mod_id: z.int(),
+        name: z.string(),
+        description: z.string().nullable(),
+        author: DatabaseSchema.User.nullable()
     });
 }

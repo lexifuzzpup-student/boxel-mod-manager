@@ -145,50 +145,70 @@ export default new Elysia({ name: "api" })
             description: z.preprocess(v => v ? v : null, z.string().max(4000, "Cannot be over 4000 characters").nullable())
         })
     })
-    .get("/mod/:mod_id", async ({ params }) => {
-        const [ mod ] = await sql<DatabaseSchema.Mod[]>`
-            SELECT * FROM mods
-            WHERE mod_id = ${params.mod_id}`;
+    .group("/mod/:modId", {
+        params: z.object({
+            modId: z.coerce.number()
+        }),
+    }, app => app
+        .macro("getMod", {
+            async resolve({ params, status }) {
+                const [ mod ] = await sql<DatabaseSchema.Mod[]>`
+                    SELECT * FROM mods
+                    WHERE mod_id = ${params.modId}`;
 
-        if(!mod) return Response.json({ type: ApiError.MOD_NOT_FOUND }, { status: 404 });
+                if(!mod) return status(404, { type: ApiError.MOD_NOT_FOUND });
 
-        const [ author ] = await sql<DatabaseSchema.User[]>`
-            SELECT * FROM users
-            WHERE user_id = ${mod.author_id}`;
-
-        return Response.json({
-            ...mod,
-            author
-        });
-    })
-    .post("/mod/:mod_id/version/:version", async ({ params, body, user }) => {
-        const [ mod ] = await sql<DatabaseSchema.Mod[]>`
-            SELECT * FROM mods
-            WHERE mod_id = ${params.mod_id}`;
-
-        if(!mod) return Response.json({ type: ApiError.MOD_NOT_FOUND }, { status: 404 });
-        if(mod.author_id != user.user_id) return Response.json({ type: ApiError.INSUFFICIENT_PERMISSIONS }, { status: 403 });
-
-        const [ modVersion ] = await sql<[ DatabaseSchema.ModVersion ]>`
-            INSERT INTO mod_versions (
-                mod_id,
-                version,
-                file_url,
-                upload_timestamp,
-                last_modified_timestamp
-            ) VALUES (
-                ${params.mod_id},
-                ${params.version},
-                ${body.file_url},
-                ${new Date},
-                ${new Date}
-            )
-            RETURNING *`;
-
-        return Response.json(modVersion);
-    }, {
-        authenticate: true,
-        body: z.object({
-            file_url: z.string().trim().nonempty()
+                return { mod };
+            }
         })
-    })
+        .macro("needsModAuthor", {
+            authenticate: true,
+            getMod: true,
+            async resolve({ user, mod, status }) {
+                if(mod.author_id != user.user_id) {
+                    return status(403, { type: ApiError.INSUFFICIENT_PERMISSIONS });
+                }
+            }
+        })
+        .get("", async ({ mod }) => {
+            const [ author ] = await sql<DatabaseSchema.User[]>`
+                SELECT * FROM users
+                WHERE user_id = ${mod.author_id}`;
+
+            return Response.json({
+                mod_id: mod.mod_id,
+                description: mod.description,
+                name: mod.name,
+                author: author ?? null
+            } satisfies ApiSchema.Mod);
+        }, {
+            getMod: true
+        })
+        .post("/version/:version", async ({ params, body }) => {
+            const [ modVersion ] = await sql<[ DatabaseSchema.ModVersion ]>`
+                INSERT INTO mod_versions (
+                    mod_id,
+                    version,
+                    file_url,
+                    upload_timestamp,
+                    last_modified_timestamp
+                ) VALUES (
+                    ${params.modId},
+                    ${params.version},
+                    ${body.file_url},
+                    ${new Date},
+                    ${new Date}
+                )
+                RETURNING *`;
+
+            return Response.json(modVersion);
+        }, {
+            needsModAuthor: true,
+            body: z.object({
+                file_url: z.string().trim().nonempty()
+            }),
+            params: z.object({
+                version: z.string()
+            })
+        })
+    )
