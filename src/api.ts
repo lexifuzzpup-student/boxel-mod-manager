@@ -294,6 +294,7 @@ export default new Elysia({ name: "api" })
                 UPDATE mods
                 SET name = ${body.name},
                     description = ${body.description}
+                WHERE mod_id = ${mod.mod_id}
                 RETURNING *`;
             
             return Response.json(updatedMod);
