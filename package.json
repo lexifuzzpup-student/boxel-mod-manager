@@ -20,7 +20,7 @@
     "react-router-dom": "^7.18.5",
     "react-timeago": "^8.3.0",
     "react-zod-localstorage": "^1.0.0",
-    "react-zod-networking": "1.2.1",
+    "react-zod-networking": "1.2.3",
     "title-case": "^4.3.2",
     "ts-enum-util": "^4.1.0",
     "zod": "^4.6.7"

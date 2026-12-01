@@ -3,7 +3,8 @@ import { EnumDropdown } from "./EnumDropdown";
 
 export type ModFilterQuery = {
     order: ModFilter.Order,
-    direction: ModFilter.Direction
+    direction: ModFilter.Direction,
+    name: string
 }
 
 export function ModFilterBar({ query, onSetQuery }: { query: ModFilterQuery, onSetQuery: (query: ModFilterQuery) => void }) {
@@ -17,6 +18,12 @@ export function ModFilterBar({ query, onSetQuery }: { query: ModFilterQuery, onS
             enumType={ModFilter.Direction}
             value={query.direction}
             onChange={direction => onSetQuery({ ...query, direction })}
+        />
+        <input
+            type="text"
+            placeholder="Search in title"
+            value={query.name}
+            onChange={e => onSetQuery({ ...query, name: e.target.value })}
         />
     </div>
 }

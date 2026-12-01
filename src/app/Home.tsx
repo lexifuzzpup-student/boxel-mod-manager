@@ -8,7 +8,8 @@ import { useState } from "react";
 export function Home({ session, user }: { session?: ApiSchema.UnencryptedSession, user?: DatabaseSchema.User }) {
     const [ modFilterQuery, setModFilterQuery ] = useState<ModFilterQuery>({
         order: ModFilter.Order.LAST_MODIFIED,
-        direction: ModFilter.Direction.DESCENDING
+        direction: ModFilter.Direction.DESCENDING,
+        name: ""
     });
 
     const newMods = useNetworkJsonResource({
@@ -16,7 +17,8 @@ export function Home({ session, user }: { session?: ApiSchema.UnencryptedSession
         schema: ApiSchema.Mods,
         data: {
             ...modFilterQuery
-        }
+        },
+        cachePrevious: true
     });
 
     return <div className="page">
@@ -26,9 +28,7 @@ export function Home({ session, user }: { session?: ApiSchema.UnencryptedSession
         </p>
 
         <h2>Mods</h2>
-        { newMods.result && <>
-            <ModFilterBar query={modFilterQuery} onSetQuery={setModFilterQuery} />
-            <ModTable mods={newMods.result} />
-        </> }
+        <ModFilterBar query={modFilterQuery} onSetQuery={setModFilterQuery} />
+        { newMods.result && <ModTable mods={newMods.result} /> }
     </div>
 }

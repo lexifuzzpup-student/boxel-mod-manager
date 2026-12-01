@@ -194,6 +194,9 @@ export default new Elysia({ name: "api" })
         if(query.author != null) {
             where.push(`mods.author_id = $${params.push(query.author)}`);
         }
+        if(query.name) {
+            where.push(`mods.name LIKE '%' || LOWER($${params.push(query.name)}) || '%'`)
+        }
         
         if(where.length > 0) {
             sqlQuery.push("WHERE " + where.map(v => `(${v})`).join(" AND "));
@@ -239,6 +242,7 @@ export default new Elysia({ name: "api" })
     }, {
         query: z.object({
             author: z.coerce.number().optional(),
+            name: z.string().optional(),
             order: z.enum(ModFilter.Order).optional(),
             direction: z.enum(ModFilter.Direction).optional()
         })

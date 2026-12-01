@@ -11,7 +11,8 @@ export function UserDashboard({ session, user }: { session?: ApiSchema.Unencrypt
 
     const [ modFilterQuery, setModFilterQuery ] = useState<ModFilterQuery>({
         order: ModFilter.Order.LAST_MODIFIED,
-        direction: ModFilter.Direction.DESCENDING
+        direction: ModFilter.Direction.DESCENDING,
+        name: ""
     });
 
     const viewingUser = useNetworkJsonResource({
@@ -46,9 +47,7 @@ export function UserDashboard({ session, user }: { session?: ApiSchema.Unencrypt
                 <h2>Uploaded Mods</h2>
             </>
         }
-        { userMods.result && <>
-            <ModFilterBar query={modFilterQuery} onSetQuery={setModFilterQuery} />
-            <ModTable mods={userMods.result} />
-        </> }
+        <ModFilterBar query={modFilterQuery} onSetQuery={setModFilterQuery} />
+        { userMods.result && <ModTable mods={userMods.result} /> }
     </div>
 }
