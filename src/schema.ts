@@ -90,7 +90,9 @@ export namespace ApiSchema {
         name: z.string(),
         description: z.string().nullable(),
         author: DatabaseSchema.User.nullable(),
-        versions: ModVersion.array()
+        versions: ModVersion.array(),
+        is_upvoted: z.boolean(),
+        upvotes: z.int()
     });
 
     export type Mods = z.infer<typeof Mods>;
@@ -100,7 +102,8 @@ export namespace ApiSchema {
             mod_name: z.string(),
             author_id: z.int(),
             author_name: z.string(),
-            version_count: z.int()
+            version_count: z.int(),
+            upvotes: z.int()
         }).array()
     })
 
@@ -108,5 +111,10 @@ export namespace ApiSchema {
     export const User = z.object({
         user_id: z.int(),
         username: z.string()
+    })
+
+    export type Upvote = z.infer<typeof Upvote>;
+    export const Upvote = z.object({
+        count: z.number()
     })
 }

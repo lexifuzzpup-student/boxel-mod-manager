@@ -27,11 +27,11 @@ export default new Elysia({ name: "api" })
             return Response.json({ type: ApiError.VALIDATION, error: error.messageValue }, { status: 422 })
         }
     })
-    .macro("authenticate", {
-        async resolve({ headers, status }) {
+    .macro("tryAuthenticate", {
+        async resolve({ headers }): Promise<{ session: DatabaseSchema.Session | null, user: DatabaseSchema.User | null }> {
             const token = headers.authorization;
 
-            if(!token) return status(401, { type: ApiError.UNAUTHORIZED });
+            if(!token) return { session: null, user: null };
 
             const [ session ] = await sql<DatabaseSchema.Session[]>`
                 SELECT *
@@ -39,12 +39,12 @@ export default new Elysia({ name: "api" })
                 WHERE session_token = ${SHA512.hash(token, "base64")}`;
 
             if(!session) {
-                return status(401, { type: ApiError.INVALID_SESSION });
+                return { session: null, user: null };
             }
 
             if(session.expiration_timestamp.getTime() < Date.now()) {
                 await sql`DELETE FROM sessions WHERE session_token = ${session.token}`;
-                return status(401, { type: ApiError.INVALID_SESSION });
+                return { session: null, user: null };
             }
 
             const [ userRecord ] = await sql<[ DatabaseSchema.User ]>`
@@ -52,7 +52,17 @@ export default new Elysia({ name: "api" })
                 FROM users
                 WHERE user_id = ${session.user_id}`;
 
-            return { user: userRecord };
+            return { session, user: userRecord };
+        }
+    })
+    .macro("authenticate", {
+        tryAuthenticate: true,
+        async resolve({ session, user, status }) {
+            if(!session || !user) {
+                return status(401, { type: ApiError.INVALID_SESSION });
+            }
+
+            return { session, user };
         }
     })
     .post("/register", async ({ body }) => {
@@ -166,26 +176,32 @@ export default new Elysia({ name: "api" })
         const params = new Array<any>;
 
         if(query.author != null) {
-            where.push(`m.author_id = $${params.push(query.author)}`);
+            where.push(`mods.author_id = $${params.push(query.author)}`);
         }
 
+        // TODO: total upvotes are counting for each version; fix the join/group operator
         let sqlQuery = `
             SELECT
-                m.mod_id,
-                m.name as mod_name,
-                u.user_id as author_id,
-                u.username as author_name,
-                COUNT(v.version) as version_count
-            FROM mods m
-            JOIN users u ON m.author_id = u.user_id
-            JOIN mod_versions v ON v.mod_id = m.mod_id
+                mods.mod_id,
+                mods.name as mod_name,
+                users.user_id as author_id,
+                users.username as author_name,
+                COUNT(mod_versions.version) as version_count,
+                COUNT(mod_upvotes.upvote_timestamp) as upvotes
+            FROM mods
+            JOIN users ON mods.author_id = users.user_id
+            JOIN mod_versions ON mod_versions.mod_id = mods.mod_id
+            LEFT JOIN mod_upvotes ON mod_upvotes.mod_id = mods.mod_id
             ${where.length > 0 ? "WHERE " + where.map(v => `(${v})`).join(" AND ") : ""}
-            GROUP BY m.mod_id, u.user_id
+            GROUP BY mods.mod_id, users.user_id
         `
         const mods = await sql.unsafe<ApiSchema.Mods["mods"]>(sqlQuery, params);
         
-        // postgres.js is returning this as a number because it's a 64-bit int
-        for(const mod of mods) mod.version_count = +mod.version_count;
+        // postgres.js is returning these as numbers because they're 64-bit ints
+        for(const mod of mods) {
+            mod.version_count = +mod.version_count;
+            mod.upvotes = +mod.upvotes;
+        }
         
         return Response.json({
             mods
@@ -220,7 +236,7 @@ export default new Elysia({ name: "api" })
                 }
             }
         })
-        .get("", async ({ mod }) => {
+        .get("", async ({ mod, user }) => {
             const [ author ] = await sql<DatabaseSchema.User[]>`
                 SELECT * FROM users
                 WHERE user_id = ${mod.author_id}`;
@@ -229,14 +245,31 @@ export default new Elysia({ name: "api" })
                 SELECT * FROM mod_versions
                 WHERE mod_id = ${mod.mod_id}`;
 
+            const [ upvotes ] = await sql<[{ count: number }]>`
+                SELECT COUNT(upvote_timestamp) AS count
+                FROM mod_upvotes
+                WHERE mod_id = ${mod.mod_id}`;
+            
+            upvotes.count = +upvotes.count;
+            
+            let upvote;
+            if(user) {
+                [ upvote ] = await sql<DatabaseSchema.ModUpvote[]>`
+                    SELECT * FROM mod_upvotes
+                    WHERE user_id = ${user.user_id} AND mod_id = ${mod.mod_id}`;
+            }
+
             return Response.json({
                 mod_id: mod.mod_id,
                 description: mod.description,
                 name: mod.name,
                 author: author ?? null,
-                versions
+                versions,
+                upvotes: upvotes.count,
+                is_upvoted: upvote != null
             } satisfies ApiSchema.Mod);
         }, {
+            tryAuthenticate: true,
             getMod: true
         })
         .patch("", async ({ body, mod }) => {
@@ -254,6 +287,32 @@ export default new Elysia({ name: "api" })
             body: z.object({
                 name: z.string().trim().min(2, "Must be at least 2 characters").max(100, "Cannot be over 100 characters"),
                 description: z.string().max(4000, "Cannot be over 4000 characters").nullable()
+            })
+        })
+        .post("/upvote", async ({ body, user, mod }) => {
+            if(body.vote) {
+                await sql`
+                    INSERT INTO mod_upvotes (mod_id, user_id, upvote_timestamp)
+                    VALUES (${mod.mod_id}, ${user.user_id}, ${new Date})`;
+            } else {
+                await sql`
+                    DELETE FROM mod_upvotes
+                    WHERE mod_id = ${mod.mod_id} AND user_id = ${user.user_id}`;
+            }
+
+            const [ upvotes ] = await sql<[{ count: number }]>`
+                SELECT COUNT(upvote_timestamp) AS count
+                FROM mod_upvotes
+                WHERE mod_id = ${mod.mod_id}`;
+
+            upvotes.count = +upvotes.count;
+            
+            return Response.json(upvotes satisfies ApiSchema.Upvote);
+        }, {
+            getMod: true,
+            authenticate: true,
+            body: z.object({
+                vote: z.boolean()
             })
         })
         .group("/version/:version", {

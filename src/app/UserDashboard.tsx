@@ -14,7 +14,7 @@ export function UserDashboard({ session, user }: { session?: ApiSchema.Unencrypt
 
     const userMods = useNetworkJsonResource({
         url: "/api/mods",
-        query: {
+        data: {
             author: viewingUser.result?.user_id
         },
         autoFetch: viewingUser.result != null

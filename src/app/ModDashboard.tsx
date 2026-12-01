@@ -9,7 +9,8 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
 
     const mod = useNetworkJsonResource({
         url: "/api/mod/" + modId,
-        schema: ApiSchema.Mod
+        schema: ApiSchema.Mod,
+        authorization: session?.token
     });
 
     const isAuthor = mod.result && user && mod.result.author?.user_id === user.user_id;
@@ -17,11 +18,27 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
     const [ editing, setEditing ] = useState(false);
     const [ modName, setModName ] = useState("");
     const [ modDescription, setModDescription ] = useState("");
+    const [ isUpvoted, setIsUpvoted ] = useState(false);
+    const [ upvotes, setUpvotes ] = useState(0);
+
+    const upvoteResource = useNetworkJsonResource({
+        url: "/api/mod/" + modId + "/upvote",
+        method: "POST",
+        authorization: session?.token,
+        schema: ApiSchema.Upvote,
+        cachePrevious: true
+    })
 
     useEffect(() => mod.result && (
         setModDescription(mod.result.description ?? ""),
-        setModName(mod.result.name ?? "")
+        setModName(mod.result.name ?? ""),
+        setIsUpvoted(mod.result.is_upvoted ?? ""),
+        setUpvotes(mod.result.upvotes ?? "")
     ), [ mod.result ]);
+
+    useEffect(() => upvoteResource.result && (
+        setUpvotes(upvoteResource.result.count)
+    ), [ upvoteResource.result ]);
     
     return <div className="page">
         {mod.result && <>
@@ -55,6 +72,33 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
                     : <i>&lt;No description specified&gt;</i>
                 }</p>
             }
+
+            <p>
+                <span>Upvotes: {upvotes}</span>
+                <br />
+                {
+                    isUpvoted
+                    ? <button
+                        disabled={upvoteResource.loading}
+                        onClick={async () => {
+                            const success = await upvoteResource.fetch({ vote: false });
+                            if(success) {
+                                setIsUpvoted(false);
+                            }
+                        }}
+                    >Remove Upvote</button>
+                    : <button
+                        disabled={upvoteResource.loading}
+                        onClick={async () => {
+                            const success = await upvoteResource.fetch({ vote: true });
+                            if(success) {
+                                setIsUpvoted(true);
+                            }
+                        }}
+                    >Upvote</button>
+                }
+            </p>
+            
 
             { isAuthor && (
                 editing ? <>
