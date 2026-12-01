@@ -15,12 +15,18 @@ export function EditModVersion({ session, user }: { session?: ApiSchema.Unencryp
     });
     const version = useNetworkJsonResource({
         url: "/api/mod/" + modId + "/version/" + encodeURIComponent(versionId ?? ""),
-        schema: ApiSchema.ModVersion
+        schema: ApiSchema.ModVersionDetails
     });
 
     const form = useFormData({
         file_url: ""
     });
+
+    useEffect(() => {
+        if(version.result) {
+            form.fields.file_url.setValue(version.result.file_url);
+        }
+    }, [ version.result ]);
 
     if(!version.result) return <></>;
     
