@@ -63,7 +63,7 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
                 </>
                 : <h2>{modName}</h2>
             }
-            <p>by {mod.result.author?.username}</p>
+            <p>by <Link to={"/user/" + mod.result.author?.user_id}>{mod.result.author?.username}</Link></p>
             
             {
                 editing ? <>
