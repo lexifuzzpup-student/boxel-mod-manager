@@ -22,12 +22,6 @@ export function EditModVersion({ session, user }: { session?: ApiSchema.Unencryp
         file_url: ""
     });
 
-    useEffect(() => {
-        if(version.result) {
-            form.fields.file_url.setValue(version.result.file_url);
-        }
-    }, [ version.result ]);
-
     if(!version.result) return <></>;
     
     return <div className="page">

@@ -1,5 +1,5 @@
 import { ApiSchema, DatabaseSchema } from "@/schema";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { NetworkResource, useNetworkJsonResource } from "react-zod-networking";
 
@@ -20,6 +20,7 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
     const [ modDescription, setModDescription ] = useState("");
     const [ isUpvoted, setIsUpvoted ] = useState(false);
     const [ upvotes, setUpvotes ] = useState(0);
+    const [ downloads, setDownloads ] = useState(0);
 
     const upvoteResource = useNetworkJsonResource({
         url: "/api/mod/" + modId + "/upvote",
@@ -33,12 +34,20 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
         setModDescription(mod.result.description ?? ""),
         setModName(mod.result.name ?? ""),
         setIsUpvoted(mod.result.is_upvoted ?? ""),
-        setUpvotes(mod.result.upvotes ?? "")
+        setUpvotes(mod.result.upvotes ?? 0),
+        setDownloads(mod.result.downloads ?? 0)
     ), [ mod.result ]);
 
     useEffect(() => upvoteResource.result && (
         setUpvotes(upvoteResource.result.count)
     ), [ upvoteResource.result ]);
+
+    const [ versionTableNonce, setVersionTableNonce ] = useState(0);
+    const clickDownloadVersion = useCallback((version: ApiSchema.ModVersion) => {
+        version.downloads++;
+        setDownloads(downloads => downloads + 1);
+        setVersionTableNonce(nonce => nonce + 1);
+    }, []);
     
     return <div className="page">
         {mod.result && <>
@@ -74,6 +83,7 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
             }
 
             <p>
+                <span>Downloads: {downloads}</span> <br />
                 <span>Upvotes: {upvotes}</span>
                 <br />
                 {
@@ -97,8 +107,7 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
                         }}
                     >Upvote</button>
                 }
-            </p>
-            
+            </p>            
 
             { isAuthor && (
                 editing ? <>
@@ -126,20 +135,27 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
             ) }
 
             <h2>Versions</h2>
-            <table style={{ width: "100%" }}>
+            <table style={{ width: "100%" }} key={versionTableNonce}>
                 <thead style={{ textAlign: "left" }}>
                     <tr>
-                        <th style={{ width: "100%" }}>Version</th>
-                        <th>Action</th>
+                        <th>Version</th>
+                        <th style={{ width: "8rem" }}>Downloads</th>
+                        <th style={{ width: "4rem" }}>Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     { mod.result.versions.map(version => (
                         <tr key={version.version}>
                             <td>{version.version}</td>
+                            <td>{version.downloads}</td>
                             
                             <td style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
-                                <a href={version.file_url} target="_blank">Download</a>
+                                <a
+                                    href={"/api/mod/" + mod.result?.mod_id + "/version/" + encodeURIComponent(version.version) + "/download"}
+                                    target="_blank"
+                                    onClick={() => clickDownloadVersion(version)}
+                                    onAuxClick={() => clickDownloadVersion(version) }
+                                >Download</a>
                                 { isAuthor && <Link to={"/mod/" + modId + "/version/" + encodeURIComponent(version.version)}>Edit</Link> }
                             </td>
                         </tr>

@@ -186,11 +186,13 @@ export default new Elysia({ name: "api" })
                 users.user_id as author_id,
                 users.username as author_name,
                 COUNT(mod_versions.version) as version_count,
-                COUNT(DISTINCT mod_upvotes.upvote_timestamp) as upvotes
+                COUNT(DISTINCT mod_upvotes.upvote_timestamp) as upvotes,
+                COUNT(DISTINCT mod_version_downloads.download_timestamp) as downloads
             FROM mods
             JOIN users ON mods.author_id = users.user_id
             JOIN mod_versions ON mod_versions.mod_id = mods.mod_id
             LEFT JOIN mod_upvotes ON mod_upvotes.mod_id = mods.mod_id
+            LEFT JOIN mod_version_downloads ON mod_version_downloads.mod_id = mods.mod_id
             ${where.length > 0 ? "WHERE " + where.map(v => `(${v})`).join(" AND ") : ""}
             GROUP BY mods.mod_id, users.user_id
         `
@@ -200,6 +202,7 @@ export default new Elysia({ name: "api" })
         for(const mod of mods) {
             mod.version_count = +mod.version_count;
             mod.upvotes = +mod.upvotes;
+            mod.downloads = +mod.downloads;
         }
         
         return Response.json({
@@ -240,9 +243,14 @@ export default new Elysia({ name: "api" })
                 SELECT * FROM users
                 WHERE user_id = ${mod.author_id}`;
 
-            const versions = await sql<DatabaseSchema.ModVersion[]>`
-                SELECT * FROM mod_versions
-                WHERE mod_id = ${mod.mod_id}`;
+            const versions = await sql<ApiSchema.ModVersion[]>`
+                SELECT v.*, COUNT(DISTINCT d.*) as downloads
+                FROM mod_versions v
+                JOIN mod_version_downloads d ON d.mod_id = v.mod_id AND d.version = v.version
+                WHERE v.mod_id = ${mod.mod_id}
+                GROUP BY v.mod_id, v.version`;
+            
+            for(const version of versions) version.downloads = +version.downloads;
 
             const [ upvotes ] = await sql<[{ count: number }]>`
                 SELECT COUNT(upvote_timestamp) AS count
@@ -258,6 +266,13 @@ export default new Elysia({ name: "api" })
                     WHERE user_id = ${user.user_id} AND mod_id = ${mod.mod_id}`;
             }
 
+            const [ downloads ] = await sql<[{ count: number }]>`
+                SELECT DISTINCT COUNT(*) as count
+                FROM mod_version_downloads
+                WHERE mod_id = ${mod.mod_id}`
+            
+            downloads.count = +downloads.count;
+
             return Response.json({
                 mod_id: mod.mod_id,
                 description: mod.description,
@@ -265,7 +280,8 @@ export default new Elysia({ name: "api" })
                 author: author ?? null,
                 versions,
                 upvotes: upvotes.count,
-                is_upvoted: upvote != null
+                is_upvoted: upvote != null,
+                downloads: downloads.count
             } satisfies ApiSchema.Mod);
         }, {
             tryAuthenticate: true,
@@ -335,14 +351,23 @@ export default new Elysia({ name: "api" })
             }, {
                 getVersion: true
             })
+            .get("/download", async ({ modVersion, redirect, user }) => {
+                await sql`
+                    INSERT INTO mod_version_downloads (mod_id, version, user_id, download_timestamp)
+                    VALUES (${modVersion.mod_id}, ${modVersion.version}, ${user?.user_id ?? null}, ${new Date})`
+
+                return redirect(modVersion.file_url);
+            }, {
+                getVersion: true,
+                tryAuthenticate: true
+            })
             .patch("", async ({ body, modVersion }) => {
-                const [ updatedVersion ] = await sql<[DatabaseSchema.ModVersion]>`
+                await sql<[DatabaseSchema.ModVersion]>`
                     UPDATE mod_versions
                     SET file_url = ${body.file_url}
-                    WHERE mod_id = ${modVersion.mod_id} AND version = ${modVersion.version}
-                    RETURNING *`;
+                    WHERE mod_id = ${modVersion.mod_id} AND version = ${modVersion.version}`;
                 
-                return updatedVersion satisfies ApiSchema.ModVersion
+                return { success: true };
             }, {
                 getVersion: true,
                 needsModAuthor: true,

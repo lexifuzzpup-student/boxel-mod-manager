@@ -79,9 +79,9 @@ export namespace ApiSchema {
     export const ModVersion = z.object({
         mod_id: z.int(),
         version: z.string(),
-        file_url: z.string(),
         upload_timestamp: z.coerce.date(),
-        last_modified_timestamp: z.coerce.date()
+        last_modified_timestamp: z.coerce.date(),
+        downloads: z.int()
     });
 
     export type Mod = z.infer<typeof Mod>;
@@ -92,7 +92,8 @@ export namespace ApiSchema {
         author: DatabaseSchema.User.nullable(),
         versions: ModVersion.array(),
         is_upvoted: z.boolean(),
-        upvotes: z.int()
+        upvotes: z.int(),
+        downloads: z.int()
     });
 
     export type Mods = z.infer<typeof Mods>;
@@ -103,7 +104,8 @@ export namespace ApiSchema {
             author_id: z.int(),
             author_name: z.string(),
             version_count: z.int(),
-            upvotes: z.int()
+            upvotes: z.int(),
+            downloads: z.int()
         }).array()
     })
 

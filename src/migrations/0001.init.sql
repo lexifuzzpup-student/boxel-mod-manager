@@ -57,7 +57,7 @@ CREATE TABLE mod_version_downloads (
     mod_version_download_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     mod_id INT,
     version VARCHAR(20),
-    user_id INT REFERENCES users(user_id) NOT NULL,
+    user_id INT REFERENCES users(user_id),
     download_timestamp TIMESTAMP NOT NULL,
 
     FOREIGN KEY ( mod_id, version ) REFERENCES mod_versions ( mod_id, version )
