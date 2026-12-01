@@ -179,7 +179,6 @@ export default new Elysia({ name: "api" })
             where.push(`mods.author_id = $${params.push(query.author)}`);
         }
 
-        // TODO: total upvotes are counting for each version; fix the join/group operator
         let sqlQuery = `
             SELECT
                 mods.mod_id,
@@ -187,7 +186,7 @@ export default new Elysia({ name: "api" })
                 users.user_id as author_id,
                 users.username as author_name,
                 COUNT(mod_versions.version) as version_count,
-                COUNT(mod_upvotes.upvote_timestamp) as upvotes
+                COUNT(DISTINCT mod_upvotes.upvote_timestamp) as upvotes
             FROM mods
             JOIN users ON mods.author_id = users.user_id
             JOIN mod_versions ON mod_versions.mod_id = mods.mod_id
