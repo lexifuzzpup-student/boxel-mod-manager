@@ -246,7 +246,7 @@ export default new Elysia({ name: "api" })
             const versions = await sql<ApiSchema.ModVersion[]>`
                 SELECT v.*, COUNT(DISTINCT d.*) as downloads
                 FROM mod_versions v
-                JOIN mod_version_downloads d ON d.mod_id = v.mod_id AND d.version = v.version
+                LEFT JOIN mod_version_downloads d ON d.mod_id = v.mod_id AND d.version = v.version
                 WHERE v.mod_id = ${mod.mod_id}
                 GROUP BY v.mod_id, v.version`;
             
