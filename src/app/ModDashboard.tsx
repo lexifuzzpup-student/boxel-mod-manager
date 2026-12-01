@@ -48,6 +48,16 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
         setDownloads(downloads => downloads + 1);
         setVersionTableNonce(nonce => nonce + 1);
     }, []);
+
+    const stopEditing = useCallback(() => {
+        setModName(mod.result?.name ?? "");
+        setModDescription(mod.result?.description ?? "");
+        setEditing(false);
+    }, [ mod.result ]);
+
+    useEffect(() => {
+        if(!isAuthor) stopEditing();
+    }, [ isAuthor ]);
     
     return <div className="page">
         {mod.result && <>
@@ -111,11 +121,7 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
 
             { isAuthor && (
                 editing ? <>
-                    <button onClick={async () => {
-                        setModName(mod.result?.name ?? "");
-                        setModDescription(mod.result?.description ?? "");
-                        setEditing(false);
-                    }}>Cancel</button>
+                    <button onClick={() => stopEditing()}>Cancel</button>
 
                     <button onClick={async () => {
                         await NetworkResource.patch("/api/mod/" + modId, {
@@ -128,9 +134,7 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
                         setEditing(false);
                     }}>Save</button>
                 </> : <>
-                    <button onClick={() => {
-                        setEditing(true);
-                    }}>Edit</button>
+                    <button onClick={() => setEditing(true)}>Edit</button>
                 </>
             ) }
 

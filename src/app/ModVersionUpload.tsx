@@ -1,5 +1,6 @@
 import { ApiError } from "@/errors";
 import { ApiSchema, DatabaseSchema } from "@/schema";
+import { useEffect } from "react";
 import { FormField, useFormData } from "react-lean-forms";
 import { useNavigate, useParams } from "react-router-dom";
 import { NetworkResource, useNetworkJsonResource } from "react-zod-networking";
@@ -17,6 +18,10 @@ export function ModVersionUpload({ session, user }: { session?: ApiSchema.Unencr
         version: "",
         file_url: ""
     });
+
+    useEffect(() => {
+        if(!session) navigate("/");
+    }, [ session ]);
     
     return <div className="page">
         {mod.result && <>

@@ -28,6 +28,10 @@ export function EditModVersion({ session, user }: { session?: ApiSchema.Unencryp
         }
     }, [ version.result ]);
 
+    useEffect(() => {
+        if(!session) navigate("/");
+    }, [ session ]);
+
     if(!version.result) return <></>;
     
     return <div className="page">

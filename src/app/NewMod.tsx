@@ -1,5 +1,6 @@
 import { ApiError } from "@/errors";
 import { ApiSchema, DatabaseSchema } from "@/schema";
+import { useEffect } from "react";
 import { FormField, useFormData } from "react-lean-forms";
 import { useNavigate } from "react-router-dom";
 import { NetworkResource } from "react-zod-networking";
@@ -11,6 +12,10 @@ export function NewMod({ session, user }: { session?: ApiSchema.UnencryptedSessi
         name: "",
         description: ""
     });
+    
+    useEffect(() => {
+        if(!session) navigate("/");
+    }, [ session ]);
     
     return <div className="page">
         <h2>Create a new mod</h2>

@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from "react-router-dom"
+import { Link, Route, Routes, useNavigate } from "react-router-dom"
 import { Home } from "./Home"
 import { Register } from "./Register"
 import { Login } from "./Login"
@@ -20,7 +20,11 @@ export function App() {
             <Link to="/">Home</Link>
             <div className="spacer"></div>
             { user.result
-                ? <span>Logged in as <Link to={"/user/" + user.result.user_id}>{user.result.username}</Link></span>
+                ? <span>
+                    Logged in as <Link to={"/user/" + user.result.user_id}>{user.result.username}</Link>.
+                    {" "}
+                    <button onClick={() => setSession(undefined)}>Log out</button>
+                  </span>
                 : <span>Not logged in. <Link to="/login">Login</Link></span>
             }
         </nav>
