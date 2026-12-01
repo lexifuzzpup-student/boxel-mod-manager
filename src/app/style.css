@@ -38,6 +38,11 @@ form {
 
         width: 100%;
 
+        &:has([required]) label::after {
+            content: " *";
+            color: red;
+        }
+
         input.error {
             border-color: red;
         }
