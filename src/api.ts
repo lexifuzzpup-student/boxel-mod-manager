@@ -159,8 +159,8 @@ export default new Elysia({ name: "api" })
     })
     .post("/mod/create", async ({ user, body }) => {
         const [ mod ] = await sql<[ DatabaseSchema.Mod ]>`
-            INSERT INTO mods ( name, description, author_id )
-            VALUES ( ${body.name}, ${body.description}, ${user.user_id} )
+            INSERT INTO mods ( name, description, author_id, creation_timestamp )
+            VALUES ( ${body.name}, ${body.description}, ${user.user_id}, ${new Date} )
             RETURNING *`;
 
         return Response.json(mod);

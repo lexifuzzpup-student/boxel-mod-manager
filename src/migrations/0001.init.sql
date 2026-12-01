@@ -20,7 +20,8 @@ CREATE TABLE mods (
     mod_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     description VARCHAR(4000),
-    author_id INT REFERENCES users(user_id) NOT NULL
+    author_id INT REFERENCES users(user_id) NOT NULL,
+    creation_timestamp TIMESTAMP NOT NULL
 );
 
 CREATE TABLE mod_versions (
