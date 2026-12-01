@@ -185,9 +185,9 @@ export default new Elysia({ name: "api" })
                 mods.name as mod_name,
                 users.user_id as author_id,
                 users.username as author_name,
-                COUNT(mod_versions.version) as version_count,
-                COUNT(DISTINCT mod_upvotes.upvote_timestamp) as upvotes,
-                COUNT(DISTINCT mod_version_downloads.download_timestamp) as downloads
+                COUNT(DISTINCT mod_versions.*) as version_count,
+                COUNT(DISTINCT mod_upvotes.*) as upvotes,
+                COUNT(DISTINCT mod_version_downloads.*) as downloads
             FROM mods
             JOIN users ON mods.author_id = users.user_id
             JOIN mod_versions ON mod_versions.mod_id = mods.mod_id
@@ -253,7 +253,7 @@ export default new Elysia({ name: "api" })
             for(const version of versions) version.downloads = +version.downloads;
 
             const [ upvotes ] = await sql<[{ count: number }]>`
-                SELECT COUNT(upvote_timestamp) AS count
+                SELECT COUNT(*) AS count
                 FROM mod_upvotes
                 WHERE mod_id = ${mod.mod_id}`;
             
@@ -316,7 +316,7 @@ export default new Elysia({ name: "api" })
             }
 
             const [ upvotes ] = await sql<[{ count: number }]>`
-                SELECT COUNT(upvote_timestamp) AS count
+                SELECT COUNT(*) AS count
                 FROM mod_upvotes
                 WHERE mod_id = ${mod.mod_id}`;
 
