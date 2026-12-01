@@ -44,8 +44,8 @@ export function ModVersionUpload({ session, user }: { session?: ApiSchema.Unencr
                     }
                 }}
             >
-                <FormField field={form.fields.version} displayName="Version" type="text" required />
-                <FormField field={form.fields.file_url} displayName="File URL" type="url" required />
+                <FormField field={form.fields.version} displayName="Version" placeholder="1.0.0" type="text" required />
+                <FormField field={form.fields.file_url} displayName="File URL" placeholder="https://example.com" type="url" required />
                 <input type="submit" value="Create Version" />
             </form>
         </>}

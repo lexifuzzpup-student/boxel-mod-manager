@@ -56,7 +56,7 @@ export function EditModVersion({ session, user }: { session?: ApiSchema.Unencryp
                     }
                 }}
             >
-                <FormField field={form.fields.file_url} displayName="File URL" type="url" required />
+                <FormField field={form.fields.file_url} displayName="File URL" placeholder="https://example.com" type="url" required />
                 <input type="submit" value="Update" />
             </form>
         </>}

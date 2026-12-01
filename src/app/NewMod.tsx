@@ -38,8 +38,8 @@ export function NewMod({ session, user }: { session?: ApiSchema.UnencryptedSessi
                 }
             }}
         >
-            <FormField type="text" displayName="Name" field={form.fields.name} required />
-            <FormField type="textarea" displayName="Description" field={form.fields.description} />
+            <FormField type="text" displayName="Name" placeholder="Cool Mod" field={form.fields.name} required />
+            <FormField type="textarea" displayName="Description" placeholder="Adds cool things to the game" field={form.fields.description} />
             <input type="submit" value="Create mod" />
         </form>
     </div>
