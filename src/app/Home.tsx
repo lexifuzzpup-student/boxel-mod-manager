@@ -1,12 +1,22 @@
-import { ApiSchema, type DatabaseSchema } from "@/schema";
+import { ApiSchema, ModFilter, type DatabaseSchema } from "@/schema";
 import { Link } from "react-router-dom";
 import { useNetworkJsonResource } from "react-zod-networking";
 import { ModTable } from "./component/ModTable";
+import { ModFilterBar, type ModFilterQuery } from "./component/ModFilterBar";
+import { useState } from "react";
 
 export function Home({ session, user }: { session?: ApiSchema.UnencryptedSession, user?: DatabaseSchema.User }) {
+    const [ modFilterQuery, setModFilterQuery ] = useState<ModFilterQuery>({
+        order: ModFilter.Order.LAST_MODIFIED,
+        direction: ModFilter.Direction.DESCENDING
+    });
+
     const newMods = useNetworkJsonResource({
         url: "/api/mods",
-        schema: ApiSchema.Mods
+        schema: ApiSchema.Mods,
+        data: {
+            ...modFilterQuery
+        }
     });
 
     return <div className="page">
@@ -16,6 +26,9 @@ export function Home({ session, user }: { session?: ApiSchema.UnencryptedSession
         </p>
 
         <h2>Mods</h2>
-        { newMods.result && <ModTable mods={newMods.result} /> }
+        { newMods.result && <>
+            <ModFilterBar query={modFilterQuery} onSetQuery={setModFilterQuery} />
+            <ModTable mods={newMods.result} />
+        </> }
     </div>
 }

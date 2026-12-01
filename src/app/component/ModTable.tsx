@@ -1,5 +1,6 @@
 import type { ApiSchema } from "@/schema";
 import { Link } from "react-router-dom";
+import TimeAgo from "react-timeago";
 
 export function ModTable({ mods }: { mods: ApiSchema.Mods }) {
     return <table style={{ width: "100%" }}>
@@ -10,6 +11,7 @@ export function ModTable({ mods }: { mods: ApiSchema.Mods }) {
                 <th style={{ width: "7rem" }}>Downloads</th>
                 <th style={{ width: "5rem" }}>Upvotes</th>
                 <th style={{ width: "5rem" }}>Versions</th>
+                <th style={{ width: "8rem" }}>Last Updated</th>
             </tr>
         </thead>
         <tbody>
@@ -20,6 +22,7 @@ export function ModTable({ mods }: { mods: ApiSchema.Mods }) {
                     <td>{mod.downloads}</td>
                     <td>{mod.upvotes}</td>
                     <td>{mod.version_count}</td>
+                    <td>{mod.last_updated ? <TimeAgo date={mod.last_updated} /> : <i>Never</i>}</td>
                 </tr>
             )) }
         </tbody>

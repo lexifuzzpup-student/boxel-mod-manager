@@ -102,7 +102,8 @@ export namespace ApiSchema {
         versions: ModVersion.array(),
         is_upvoted: z.boolean(),
         upvotes: z.int(),
-        downloads: z.int()
+        downloads: z.int(),
+        last_updated: z.coerce.date().nullable()
     });
 
     export type Mods = z.infer<typeof Mods>;
@@ -114,7 +115,8 @@ export namespace ApiSchema {
             author_name: z.string(),
             version_count: z.int(),
             upvotes: z.int(),
-            downloads: z.int()
+            downloads: z.int(),
+            last_updated: z.coerce.date().nullable()
         }).array()
     })
 
@@ -128,4 +130,18 @@ export namespace ApiSchema {
     export const Upvote = z.object({
         count: z.number()
     })
+}
+
+export namespace ModFilter {
+    export enum Order {
+        DOWNLOADS = "downloads",
+        UPVOTES = "score",
+        VERSIONS = "versions",
+        LAST_MODIFIED = "recently-updated",
+        CREATED = "new",
+    }
+    export enum Direction {
+        ASCENDING = "asc",
+        DESCENDING = "desc"
+    }
 }

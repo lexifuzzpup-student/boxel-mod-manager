@@ -1,28 +1,39 @@
-import { ApiSchema, DatabaseSchema } from "@/schema";
+import { ApiSchema, DatabaseSchema, ModFilter } from "@/schema";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useNetworkJsonResource } from "react-zod-networking";
+import { ModFilterBar, type ModFilterQuery } from "./component/ModFilterBar";
 import { ModTable } from "./component/ModTable";
 
 export function UserDashboard({ session, user }: { session?: ApiSchema.UnencryptedSession, user?: DatabaseSchema.User }) {
     const navigate = useNavigate();
     const { userId } = useParams();
 
+    const [ modFilterQuery, setModFilterQuery ] = useState<ModFilterQuery>({
+        order: ModFilter.Order.LAST_MODIFIED,
+        direction: ModFilter.Direction.DESCENDING
+    });
+
     const viewingUser = useNetworkJsonResource({
         url: "/api/user/" + userId,
         schema: ApiSchema.User
-    })
+    });
 
     const userMods = useNetworkJsonResource({
         url: "/api/mods",
         data: {
-            author: viewingUser.result?.user_id
+            author: viewingUser.result?.user_id,
+            ...modFilterQuery
         },
-        autoFetch: viewingUser.result != null
-    })
+        autoFetch: viewingUser.result != null,
+        cachePrevious: true
+    });
+
 
     if(!viewingUser.result) return <></>;
 
     const isOwnPage = user && user.user_id === viewingUser.result.user_id;
+
     
     return <div className="page">
         { isOwnPage
@@ -35,6 +46,9 @@ export function UserDashboard({ session, user }: { session?: ApiSchema.Unencrypt
                 <h2>Uploaded Mods</h2>
             </>
         }
-        { userMods.result && <ModTable mods={userMods.result} /> }
+        { userMods.result && <>
+            <ModFilterBar query={modFilterQuery} onSetQuery={setModFilterQuery} />
+            <ModTable mods={userMods.result} />
+        </> }
     </div>
 }

@@ -1,6 +1,7 @@
 import { ApiSchema, DatabaseSchema } from "@/schema";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import TimeAgo from "react-timeago";
 import { NetworkResource, useNetworkJsonResource } from "react-zod-networking";
 
 export function ModDashboard({ session, user }: { session?: ApiSchema.UnencryptedSession, user?: DatabaseSchema.User }) {
@@ -93,6 +94,7 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
             }
 
             <p>
+                <span>Last updated: { mod.result.last_updated ? <TimeAgo date={mod.result.last_updated} /> : <i>Never</i> }</span> <br />
                 <span>Downloads: {downloads}</span> <br />
                 <span>Upvotes: {upvotes}</span>
                 <br />

@@ -3,7 +3,7 @@ import Elysia from "elysia";
 import z from "zod";
 import { sql } from "./database";
 import { ApiError } from "./errors";
-import { DatabaseSchema, type ApiSchema } from "./schema";
+import { DatabaseSchema, ModFilter, type ApiSchema } from "./schema";
 
 async function createSession(userId: number, minutesUntilExpiration: number) {
     const expiration = new Date();
@@ -172,31 +172,59 @@ export default new Elysia({ name: "api" })
         })
     })
     .route("GET", "/mods", async ({ query }) => {
-        const where = new Array<string>;
-        const params = new Array<any>;
-
-        if(query.author != null) {
-            where.push(`mods.author_id = $${params.push(query.author)}`);
-        }
-
-        let sqlQuery = `
-            SELECT
+        const sqlQuery = [
+            `SELECT
                 mods.mod_id,
                 mods.name as mod_name,
                 users.user_id as author_id,
                 users.username as author_name,
                 COUNT(DISTINCT mod_versions.*) as version_count,
                 COUNT(DISTINCT mod_upvotes.*) as upvotes,
-                COUNT(DISTINCT mod_version_downloads.*) as downloads
-            FROM mods
-            JOIN users ON mods.author_id = users.user_id
-            JOIN mod_versions ON mod_versions.mod_id = mods.mod_id
-            LEFT JOIN mod_upvotes ON mod_upvotes.mod_id = mods.mod_id
-            LEFT JOIN mod_version_downloads ON mod_version_downloads.mod_id = mods.mod_id
-            ${where.length > 0 ? "WHERE " + where.map(v => `(${v})`).join(" AND ") : ""}
-            GROUP BY mods.mod_id, users.user_id
-        `
-        const mods = await sql.unsafe<ApiSchema.Mods["mods"]>(sqlQuery, params);
+                COUNT(DISTINCT mod_version_downloads.*) as downloads,
+                MAX(mod_versions.upload_timestamp) as last_updated`,
+            `FROM mods`,
+            `JOIN users ON mods.author_id = users.user_id`,
+            `JOIN mod_versions ON mod_versions.mod_id = mods.mod_id`,
+            `LEFT JOIN mod_upvotes ON mod_upvotes.mod_id = mods.mod_id`,
+            `LEFT JOIN mod_version_downloads ON mod_version_downloads.mod_id = mods.mod_id`
+        ]
+        const where = new Array<string>;
+        const params = new Array<any>;
+
+        if(query.author != null) {
+            where.push(`mods.author_id = $${params.push(query.author)}`);
+        }
+        
+        if(where.length > 0) {
+            sqlQuery.push("WHERE " + where.map(v => `(${v})`).join(" AND "));
+        }
+
+        sqlQuery.push(`GROUP BY mods.mod_id, users.user_id`);
+
+        if(query.order) {
+            const direction = query.direction === ModFilter.Direction.ASCENDING ? "ASC" : "DESC";
+
+            switch(query.order) {
+                case ModFilter.Order.DOWNLOADS:
+                    sqlQuery.push(`ORDER BY downloads ${direction}`);
+                    break;
+                case ModFilter.Order.CREATED:
+                    sqlQuery.push(`ORDER BY mods.creation_timestamp ${direction}`);
+                    break;
+                case ModFilter.Order.LAST_MODIFIED:
+                    sqlQuery.push(`ORDER BY last_updated ${direction}`);
+                    break;
+                case ModFilter.Order.UPVOTES:
+                    sqlQuery.push(`ORDER BY upvotes ${direction}`);
+                    break;
+                case ModFilter.Order.VERSIONS:
+                    sqlQuery.push(`ORDER BY version_count ${direction}`);
+                    break;
+            }
+        }
+
+
+        const mods = await sql.unsafe<ApiSchema.Mods["mods"]>(sqlQuery.join(" "), params);
         
         // postgres.js is returning these as numbers because they're 64-bit ints
         for(const mod of mods) {
@@ -210,7 +238,9 @@ export default new Elysia({ name: "api" })
         } satisfies ApiSchema.Mods);
     }, {
         query: z.object({
-            author: z.coerce.number().optional()
+            author: z.coerce.number().optional(),
+            order: z.enum(ModFilter.Order).optional(),
+            direction: z.enum(ModFilter.Direction).optional()
         })
     })
     .group("/mod/:modId", {
@@ -273,6 +303,11 @@ export default new Elysia({ name: "api" })
             
             downloads.count = +downloads.count;
 
+            const [ lastUpdated ] = await sql<[{ date: Date | null }]>`
+                SELECT MAX(upload_timestamp) as date
+                FROM mod_versions
+                WHERE mod_id = ${mod.mod_id}`
+
             return Response.json({
                 mod_id: mod.mod_id,
                 description: mod.description,
@@ -281,7 +316,8 @@ export default new Elysia({ name: "api" })
                 versions,
                 upvotes: upvotes.count,
                 is_upvoted: upvote != null,
-                downloads: downloads.count
+                downloads: downloads.count,
+                last_updated: lastUpdated.date
             } satisfies ApiSchema.Mod);
         }, {
             tryAuthenticate: true,
