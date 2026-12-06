@@ -26,6 +26,7 @@ export function UserDashboard({ session, user }: { session?: ApiSchema.Unencrypt
             author: viewingUser.result?.user_id,
             ...modFilterQuery
         },
+        schema: ApiSchema.Mods,
         autoFetch: viewingUser.result != null,
         cachePrevious: true
     });

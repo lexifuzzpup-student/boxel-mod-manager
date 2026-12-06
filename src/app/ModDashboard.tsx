@@ -171,6 +171,12 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
                 </tbody>
             </table>
 
+            {
+                mod.result.versions.length === 0 && <p style={{ textAlign: "center" }}>
+                    <i>No versions found</i>
+                </p>
+            }
+
             {isAuthor && <>
                 <Link to={"/mod/" + modId + "/upload-version"}>Add version</Link>
             </>}
