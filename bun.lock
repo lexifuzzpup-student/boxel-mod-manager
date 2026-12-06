@@ -5,6 +5,7 @@
     "": {
       "name": "bun-react-template",
       "dependencies": {
+        "@akashrajpurohit/snowflake-id": "^2.0.0",
         "elysia": "^1.4.31",
         "elysia-react-router": "^0.5.1",
         "lightweight-bun-env": "^1.0.0",
@@ -17,7 +18,7 @@
         "react-router-dom": "^7.18.5",
         "react-timeago": "^8.3.0",
         "react-zod-localstorage": "^1.0.0",
-        "react-zod-networking": "1.2.3",
+        "react-zod-networking": "^1.2.5",
         "title-case": "^4.3.2",
         "ts-enum-util": "^4.1.0",
         "zod": "^4.6.7",
@@ -35,6 +36,8 @@
     },
   },
   "packages": {
+    "@akashrajpurohit/snowflake-id": ["@akashrajpurohit/snowflake-id@2.0.0", "", {}, "sha512-9En2OKHBOO39vztHUxHUh/Xh6wTI1lEQ9c0ivr7QX3ozaKgs770TRJrgtBbQBeLLbMoLGG3fBk3otAlSY440pw=="],
+
     "@borewit/text-codec": ["@borewit/text-codec@0.2.3", "", {}, "sha512-49CycTz1aAZmvFcwkeFyhud1HUmRIB5Tabf7ALV+VA4Iu85MTfz2cUwzPagMFAdVBvrWdkCxG67I30tUwwpKsw=="],
 
     "@oxc-project/types": ["@oxc-project/types@0.156.0", "", {}, "sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw=="],
@@ -267,7 +270,7 @@
 
     "react-zod-localstorage": ["react-zod-localstorage@1.0.0", "", { "dependencies": { "react": "^19.3.1", "zod": "^4.6.7" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-iNL800ttug/6JLovoRTwXFgQo8suEsnEZJGlSDcJjs0fcT11oMSr10x8mf7JV25bW0E0dg957zWwiCmg505QEA=="],
 
-    "react-zod-networking": ["react-zod-networking@1.2.3", "", { "dependencies": { "react": "^19.3.1", "zod": "^4.6.7" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-8epOQv93pGFOvSR10ckf3w0kmPnXExy02herULKyMBRi6BHF234ZTJBNMTW0P2BPhzh//q2K/J+ZbCOhqokL8A=="],
+    "react-zod-networking": ["react-zod-networking@1.2.5", "", { "dependencies": { "react": "^19.3.1", "zod": "^4.6.7" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-8Rc4vEGzK5g6XMMPTg6/lG1bta3LDUrpmUr9NqupSY+yj3b2qtuebRPXrasmoIgJhOTYCWEw6uCv7Y2ZDnqEAg=="],
 
     "rolldown": ["rolldown@1.2.18", "", { "dependencies": { "@oxc-project/types": "=0.156.0", "@rolldown/pluginutils": "^1.0.0" }, "optionalDependencies": { "@rolldown/binding-android-arm-eabi": "1.2.18", "@rolldown/binding-android-arm64": "1.2.18", "@rolldown/binding-darwin-arm64": "1.2.18", "@rolldown/binding-darwin-x64": "1.2.18", "@rolldown/binding-freebsd-x64": "1.2.18", "@rolldown/binding-linux-arm-gnueabihf": "1.2.18", "@rolldown/binding-linux-arm64-gnu": "1.2.18", "@rolldown/binding-linux-arm64-musl": "1.2.18", "@rolldown/binding-linux-ppc64-gnu": "1.2.18", "@rolldown/binding-linux-s390x-gnu": "1.2.18", "@rolldown/binding-linux-x64-gnu": "1.2.18", "@rolldown/binding-linux-x64-musl": "1.2.18", "@rolldown/binding-openharmony-arm64": "1.2.18", "@rolldown/binding-win32-arm64-msvc": "1.2.18", "@rolldown/binding-win32-x64-msvc": "1.2.18" }, "bin": { "rolldown": "./bin/cli.mjs" } }, "sha512-C1uuT3UR60SShuCaPQFAAZyefJCWZlAKB02BV3BuPE2Rs4fevRQltEKoFO2tV5W9/eJhU5RieV6vJj3euulfNQ=="],
 

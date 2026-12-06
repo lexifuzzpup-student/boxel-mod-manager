@@ -8,6 +8,7 @@
     "start": "docker compose --env-file .env.test.local -f docker-compose.test.yml up --build --no-deps --force-recreate"
   },
   "dependencies": {
+    "@akashrajpurohit/snowflake-id": "^2.0.0",
     "elysia": "^1.4.31",
     "elysia-react-router": "^0.5.1",
     "lightweight-bun-env": "^1.0.0",
@@ -20,7 +21,7 @@
     "react-router-dom": "^7.18.5",
     "react-timeago": "^8.3.0",
     "react-zod-localstorage": "^1.0.0",
-    "react-zod-networking": "1.2.3",
+    "react-zod-networking": "^1.2.5",
     "title-case": "^4.3.2",
     "ts-enum-util": "^4.1.0",
     "zod": "^4.6.7"

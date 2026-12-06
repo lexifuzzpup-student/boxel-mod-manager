@@ -19,14 +19,8 @@ export function EditModVersion({ session, user }: { session?: ApiSchema.Unencryp
     });
 
     const form = useFormData({
-        file_url: ""
+        file: ""
     });
-
-    useEffect(() => {
-        if(version.result) {
-            form.fields.file_url.setValue(version.result.file_url);
-        }
-    }, [ version.result ]);
 
     useEffect(() => {
         if(!session) navigate("/");
@@ -38,31 +32,39 @@ export function EditModVersion({ session, user }: { session?: ApiSchema.Unencryp
         {mod.result && version.result && <>
             <h2>Edit Version {version.result.version} for {mod.result.name}</h2>
 
-            <form
-                onSubmit={async event => {
-                    event.preventDefault();
+            <fieldset>
+                <legend>Replace file</legend>
 
-                    const response = await NetworkResource.patch("/api/mod/" + modId + "/version/" + encodeURIComponent(version.result!.version), {
-                        authorization: session?.token,
-                        data: {
-                            file_url: form.fields.file_url.value
+                <form
+                    onSubmit={async event => {
+                        event.preventDefault();
+
+                        const formData = new FormData(event.target, event.submitter);
+
+                        const response = await NetworkResource.patch("/api/mod/" + modId + "/version/" + encodeURIComponent(version.result!.version) + "/file", {
+                            authorization: session?.token,
+                            data: formData
+                        });
+
+                        if(response.error) {
+                            const { type, error } = response.error;
+
+                            if(type === ApiError.VALIDATION) {
+                                form.getField(error.path[0])?.setError(error.message ?? "Error");
+                            }
+                        } else {
+                            navigate("/mod/" + modId);
                         }
-                    });
-
-                    if(response.error) {
-                        const { type, error } = response.error;
-
-                        if(type === ApiError.VALIDATION) {
-                            form.getField(error.path[0])?.setError(error.message ?? "Error");
-                        }
-                    } else {
-                        navigate("/mod/" + modId);
-                    }
-                }}
-            >
-                <FormField field={form.fields.file_url} displayName="File URL" placeholder="https://example.com" type="url" required />
-                <input type="submit" value="Update" />
-            </form>
+                    }}
+                >
+                    <div className={"form-field" + (form.fields.file.error ? " error" : "")}>
+                        <label>File</label>
+                        <input type="file" name="file" required />
+                        <span className="error">{form.fields.file.error}</span>
+                    </div>
+                    <input type="submit" value="Update" />
+                </form>
+            </fieldset>
         </>}
     </div>
 }

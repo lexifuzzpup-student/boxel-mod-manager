@@ -16,7 +16,7 @@ export function ModVersionUpload({ session, user }: { session?: ApiSchema.Unencr
 
     const form = useFormData({
         version: "",
-        file_url: ""
+        file: ""
     });
 
     useEffect(() => {
@@ -31,11 +31,11 @@ export function ModVersionUpload({ session, user }: { session?: ApiSchema.Unencr
                 onSubmit={async event => {
                     event.preventDefault();
 
+                    const formData = new FormData(event.target, event.submitter);
+
                     const response = await NetworkResource.post("/api/mod/" + modId + "/version/" + form.fields.version.value, {
                         authorization: session?.token,
-                        data: {
-                            file_url: form.fields.file_url.value
-                        }
+                        data: formData
                     });
 
                     if(response.error) {
@@ -50,7 +50,11 @@ export function ModVersionUpload({ session, user }: { session?: ApiSchema.Unencr
                 }}
             >
                 <FormField field={form.fields.version} displayName="Version" placeholder="1.0.0" type="text" required />
-                <FormField field={form.fields.file_url} displayName="File URL" placeholder="https://example.com" type="url" required />
+                <div className={"form-field" + (form.fields.file.error ? " error" : "")}>
+                    <label>File</label>
+                    <input type="file" name="file" required />
+                    <span className="error">{form.fields.file.error}</span>
+                </div>
                 <input type="submit" value="Create Version" />
             </form>
         </>}

@@ -4,6 +4,8 @@ import z from "zod";
 import { sql } from "./database";
 import { ApiError } from "./errors";
 import { DatabaseSchema, ModFilter, type ApiSchema } from "./schema";
+import { garage } from "./garage";
+import { SnowflakeId } from "@akashrajpurohit/snowflake-id";
 
 async function createSession(userId: number, minutesUntilExpiration: number) {
     const expiration = new Date();
@@ -20,6 +22,8 @@ async function createSession(userId: number, minutesUntilExpiration: number) {
 
     return { token, expiration } as ApiSchema.UnencryptedSession;
 }
+
+const snowflake = SnowflakeId({ epoch: 1796586502071 });
 
 export default new Elysia({ name: "api" })
     .onError(({ code, error }) => {
@@ -392,20 +396,35 @@ export default new Elysia({ name: "api" })
             }, {
                 getVersion: true
             })
-            .get("/download", async ({ modVersion, redirect, user }) => {
+            .get("/download", async ({ mod, modVersion, user, set }) => {
                 await sql`
                     INSERT INTO mod_version_downloads (mod_id, version, user_id, download_timestamp)
                     VALUES (${modVersion.mod_id}, ${modVersion.version}, ${user?.user_id ?? null}, ${new Date})`
 
-                return redirect(modVersion.file_url);
+                const file = garage.file(modVersion.file_url);
+
+                const [ author ] = await sql<{ username: string }[]>`
+                    SELECT username
+                    FROM users
+                    WHERE user_id = ${mod.author_id}`;
+
+                const filename = `${mod.name} ${modVersion.version}${author ? " - " + author.username : ""}.zip`;
+                set.headers["content-disposition"] = `attachment; filename=${JSON.stringify(filename)}`
+
+                return file.stream();
             }, {
+                getMod: true,
                 getVersion: true,
                 tryAuthenticate: true
             })
-            .patch("", async ({ body, modVersion }) => {
+            .patch("/file", async ({ body, modVersion }) => {
+                const filename = `mods/${snowflake.generate()}.zip`;
+                const file = garage.file(filename);
+                await file.write(body.file);
+
                 await sql<[DatabaseSchema.ModVersion]>`
                     UPDATE mod_versions
-                    SET file_url = ${body.file_url}
+                    SET file_url = ${filename}
                     WHERE mod_id = ${modVersion.mod_id} AND version = ${modVersion.version}`;
                 
                 return { success: true };
@@ -413,10 +432,14 @@ export default new Elysia({ name: "api" })
                 getVersion: true,
                 needsModAuthor: true,
                 body: z.object({
-                    file_url: z.string().trim().nonempty()
+                    file: z.file()
                 })
             })
             .post("", async ({ params, body }) => {
+                const filename = `mods/${snowflake.generate()}.zip`;
+                const file = garage.file(filename);
+                await file.write(body.file);
+                
                 const [ modVersion ] = await sql<[ DatabaseSchema.ModVersion ]>`
                     INSERT INTO mod_versions (
                         mod_id,
@@ -427,7 +450,7 @@ export default new Elysia({ name: "api" })
                     ) VALUES (
                         ${params.modId},
                         ${params.version},
-                        ${body.file_url},
+                        ${filename},
                         ${new Date},
                         ${new Date}
                     )
@@ -437,7 +460,7 @@ export default new Elysia({ name: "api" })
             }, {
                 needsModAuthor: true,
                 body: z.object({
-                    file_url: z.string().trim().nonempty()
+                    file: z.file()
                 })
             })
         )
