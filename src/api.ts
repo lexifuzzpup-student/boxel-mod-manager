@@ -188,7 +188,7 @@ export default new Elysia({ name: "api" })
                 MAX(mod_versions.upload_timestamp) as last_updated`,
             `FROM mods`,
             `JOIN users ON mods.author_id = users.user_id`,
-            `JOIN mod_versions ON mod_versions.mod_id = mods.mod_id`,
+            `LEFT JOIN mod_versions ON mod_versions.mod_id = mods.mod_id`,
             `LEFT JOIN mod_upvotes ON mod_upvotes.mod_id = mods.mod_id`,
             `LEFT JOIN mod_version_downloads ON mod_version_downloads.mod_id = mods.mod_id`
         ]
