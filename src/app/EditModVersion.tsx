@@ -27,6 +27,8 @@ export function EditModVersion({ session, user }: { session?: ApiSchema.Unencryp
     }, [ session ]);
 
     if(!version.result) return <></>;
+
+    const modURL = "/api/mod/" + modId + "/version/" + encodeURIComponent(version.result.version);
     
     return <div className="page">
         {mod.result && version.result && <>
@@ -41,7 +43,7 @@ export function EditModVersion({ session, user }: { session?: ApiSchema.Unencryp
 
                         const formData = new FormData(event.target, event.submitter);
 
-                        const response = await NetworkResource.patch("/api/mod/" + modId + "/version/" + encodeURIComponent(version.result!.version) + "/file", {
+                        const response = await NetworkResource.patch(modURL + "/file", {
                             authorization: session?.token,
                             data: formData
                         });
@@ -64,6 +66,23 @@ export function EditModVersion({ session, user }: { session?: ApiSchema.Unencryp
                     </div>
                     <input type="submit" value="Update" />
                 </form>
+            </fieldset>
+
+            <fieldset>
+                <legend>Delete</legend>
+                <button onClick={async () => {
+                    if(confirm("Delete version " + version.result?.version + "?")) {
+                        const result = await NetworkResource.del(modURL, {
+                            authorization: session?.token
+                        });
+
+                        if(result.error) {
+                            console.error(result.error);
+                        } else {
+                            navigate("/mod/" + modId);
+                        }
+                    }
+                }}>Delete version</button>
             </fieldset>
         </>}
     </div>

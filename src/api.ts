@@ -469,5 +469,19 @@ export default new Elysia({ name: "api" })
                     file: z.file()
                 })
             })
+            .delete("", async ({ modVersion }) => {
+                await sql`
+                    DELETE FROM mod_version_downloads
+                    WHERE mod_id = ${modVersion.mod_id} AND version = ${modVersion.version}`;
+
+                await sql`
+                    DELETE FROM mod_versions
+                    WHERE mod_id = ${modVersion.mod_id} AND version = ${modVersion.version}`;
+
+                return Response.json({ success: true });
+            }, {
+                getVersion: true,
+                needsModAuthor: true
+            })
         )
     )
