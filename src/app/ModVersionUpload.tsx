@@ -43,6 +43,8 @@ export function ModVersionUpload({ session, user }: { session?: ApiSchema.Unencr
 
                         if(type === ApiError.VALIDATION) {
                             form.getField(error.path[0])?.setError(error.message ?? "Error");
+                        } else if(type === ApiError.VERSION_ALREADY_EXISTS) {
+                            form.fields.version.setError("Version already exists");
                         }
                     } else {
                         navigate("/mod/" + modId);

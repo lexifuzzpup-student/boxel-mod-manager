@@ -436,6 +436,12 @@ export default new Elysia({ name: "api" })
                 })
             })
             .post("", async ({ params, body }) => {
+                const [ existingVersion ] = await sql<[ DatabaseSchema.ModVersion ]>`
+                    SELECT * FROM mod_versions
+                    WHERE mod_id = ${params.modId} AND version = ${params.version}`;
+                
+                if(existingVersion) return Response.json({ type: ApiError.VERSION_ALREADY_EXISTS }, { status: 409 })
+
                 const filename = `mods/${snowflake.generate()}.zip`;
                 const file = garage.file(filename);
                 await file.write(body.file);
