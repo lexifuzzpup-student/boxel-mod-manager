@@ -1,7 +1,7 @@
 import { ApiError } from "@/errors";
 import { ApiSchema, DatabaseSchema } from "@/schema";
 import { useEffect } from "react";
-import { FormField, useFormData } from "react-lean-forms";
+import { FormField, FormSubmit, useFormData } from "react-lean-forms";
 import { useNavigate, useParams } from "react-router-dom";
 import { NetworkResource, useNetworkJsonResource } from "react-zod-networking";
 
@@ -18,9 +18,19 @@ export function EditModVersion({ session, user }: { session?: ApiSchema.Unencryp
         schema: ApiSchema.ModVersionDetails
     });
 
-    const form = useFormData({
+    const replaceFileForm = useFormData({
         file: ""
     });
+
+    const changeVersionTagForm = useFormData({
+        version: ""
+    });
+
+    useEffect(() => {
+        if(version.result) {
+            changeVersionTagForm.fields.version.setValue(version.result.version);
+        }
+    }, [ version.result ])
 
     useEffect(() => {
         if(!session) navigate("/");
@@ -52,19 +62,46 @@ export function EditModVersion({ session, user }: { session?: ApiSchema.Unencryp
                             const { type, error } = response.error;
 
                             if(type === ApiError.VALIDATION) {
-                                form.getField(error.path[0])?.setError(error.message ?? "Error");
+                                replaceFileForm.getField(error.path[0])?.setError(error.message ?? "Error");
                             }
                         } else {
                             navigate("/mod/" + modId);
                         }
                     }}
                 >
-                    <div className={"form-field" + (form.fields.file.error ? " error" : "")}>
+                    <div className={"form-field" + (replaceFileForm.fields.file.error ? " error" : "")}>
                         <label>Mod Archive File (.zip)</label>
                         <input type="file" name="file" accept=".zip" required />
-                        <span className="error">{form.fields.file.error}</span>
+                        <span className="error">{replaceFileForm.fields.file.error}</span>
                     </div>
                     <input type="submit" value="Update" />
+                </form>
+            </fieldset>
+
+            <fieldset>
+                <legend>Change version tag</legend>
+                <form onSubmit={async (event) => {
+                    event.preventDefault();
+
+                    const response = await NetworkResource.post(modURL + "/rename", {
+                        authorization: session?.token,
+                        data: changeVersionTagForm.toJson()
+                    });
+
+                    if(response.error) {
+                        const { type, error } = response.error;
+
+                        if(type === ApiError.VALIDATION) {
+                            changeVersionTagForm.getField(error.path[0])?.setError(error.message ?? "Error");
+                        } else if(type === ApiError.VERSION_ALREADY_EXISTS) {
+                            changeVersionTagForm.fields.version.setError("Version already exists");
+                        }
+                    } else {
+                        navigate("/mod/" + modId);
+                    }
+                }}>
+                    <FormField field={changeVersionTagForm.fields.version} displayName="Version Tag" type="text" required />
+                    <FormSubmit text="Rename" />
                 </form>
             </fieldset>
 

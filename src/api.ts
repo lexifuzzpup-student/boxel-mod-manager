@@ -435,6 +435,46 @@ export default new Elysia({ name: "api" })
                     file: z.file()
                 })
             })
+            .post("/rename", async ({ body, modVersion }) => {
+                const [ existingVersion ] = await sql<[ DatabaseSchema.ModVersion ]>`
+                    SELECT * FROM mod_versions
+                    WHERE mod_id = ${modVersion.mod_id} AND version = ${body.version}`;
+                
+                if(existingVersion) return Response.json({ type: ApiError.VERSION_ALREADY_EXISTS }, { status: 409 });
+
+                const [ newVersion ] = await sql<[DatabaseSchema.ModVersion]>`
+                    INSERT INTO mod_versions (
+                        mod_id,
+                        version,
+                        file_url,
+                        upload_timestamp,
+                        last_modified_timestamp
+                    ) VALUES (
+                        ${modVersion.mod_id},
+                        ${body.version},
+                        ${modVersion.file_url},
+                        ${modVersion.upload_timestamp},
+                        ${new Date}
+                    )
+                    RETURNING *`;
+
+                await sql`
+                    UPDATE mod_version_downloads
+                    SET version = ${newVersion.version}
+                    WHERE mod_id = ${modVersion.mod_id} AND version = ${modVersion.version}`;
+
+                await sql`
+                    DELETE FROM mod_versions
+                    WHERE mod_id = ${modVersion.mod_id} AND version = ${modVersion.version}`;
+
+                return Response.json({ success: true });
+            }, {
+                getVersion: true,
+                needsModAuthor: true,
+                body: z.object({
+                    version: z.string().trim().nonempty()
+                })
+            })
             .post("", async ({ params, body }) => {
                 const [ existingVersion ] = await sql<[ DatabaseSchema.ModVersion ]>`
                     SELECT * FROM mod_versions
