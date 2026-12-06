@@ -43,7 +43,7 @@ export function EditModVersion({ session, user }: { session?: ApiSchema.Unencryp
 
                         const formData = new FormData(event.target, event.submitter);
 
-                        const response = await NetworkResource.patch(modURL + "/file", {
+                        const response = await NetworkResource.put(modURL + "/file", {
                             authorization: session?.token,
                             data: formData
                         });

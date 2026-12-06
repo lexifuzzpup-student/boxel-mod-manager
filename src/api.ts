@@ -417,7 +417,7 @@ export default new Elysia({ name: "api" })
                 getVersion: true,
                 tryAuthenticate: true
             })
-            .patch("/file", async ({ body, modVersion }) => {
+            .put("/file", async ({ body, modVersion }) => {
                 const filename = `mods/${snowflake.generate()}.zip`;
                 const file = garage.file(filename);
                 await file.write(body.file);
