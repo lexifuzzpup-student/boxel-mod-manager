@@ -58,8 +58,8 @@ export function EditModVersion({ session, user }: { session?: ApiSchema.Unencryp
                     }}
                 >
                     <div className={"form-field" + (form.fields.file.error ? " error" : "")}>
-                        <label>File</label>
-                        <input type="file" name="file" required />
+                        <label>Mod Archive File (.zip)</label>
+                        <input type="file" name="file" accept=".zip" required />
                         <span className="error">{form.fields.file.error}</span>
                     </div>
                     <input type="submit" value="Update" />

@@ -51,8 +51,8 @@ export function ModVersionUpload({ session, user }: { session?: ApiSchema.Unencr
             >
                 <FormField field={form.fields.version} displayName="Version" placeholder="1.0.0" type="text" required />
                 <div className={"form-field" + (form.fields.file.error ? " error" : "")}>
-                    <label>File</label>
-                    <input type="file" name="file" required />
+                    <label>Mod Archive File (.zip)</label>
+                    <input type="file" name="file" accept=".zip" required/>
                     <span className="error">{form.fields.file.error}</span>
                 </div>
                 <input type="submit" value="Create Version" />
