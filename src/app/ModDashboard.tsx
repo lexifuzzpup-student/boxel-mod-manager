@@ -97,28 +97,30 @@ export function ModDashboard({ session, user }: { session?: ApiSchema.Unencrypte
                 <span>Last updated: { mod.result.last_updated ? <TimeAgo date={mod.result.last_updated} /> : <i>Never</i> }</span> <br />
                 <span>Downloads: {downloads}</span> <br />
                 <span>Upvotes: {upvotes}</span>
-                <br />
-                {
-                    isUpvoted
-                    ? <button
-                        disabled={upvoteResource.loading}
-                        onClick={async () => {
-                            const success = await upvoteResource.fetch({ vote: false });
-                            if(success) {
-                                setIsUpvoted(false);
-                            }
-                        }}
-                    >Remove Upvote</button>
-                    : <button
-                        disabled={upvoteResource.loading}
-                        onClick={async () => {
-                            const success = await upvoteResource.fetch({ vote: true });
-                            if(success) {
-                                setIsUpvoted(true);
-                            }
-                        }}
-                    >Upvote</button>
-                }
+                { session && <>
+                    <br />
+                    {
+                        isUpvoted
+                        ? <button
+                            disabled={upvoteResource.loading}
+                            onClick={async () => {
+                                const success = await upvoteResource.fetch({ vote: false });
+                                if(success) {
+                                    setIsUpvoted(false);
+                                }
+                            }}
+                        >Remove Upvote</button>
+                        : <button
+                            disabled={upvoteResource.loading}
+                            onClick={async () => {
+                                const success = await upvoteResource.fetch({ vote: true });
+                                if(success) {
+                                    setIsUpvoted(true);
+                                }
+                            }}
+                        >Upvote</button>
+                    }
+                </>}
             </p>            
 
             { isAuthor && (
