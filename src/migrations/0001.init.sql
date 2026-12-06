@@ -34,18 +34,6 @@ CREATE TABLE mod_versions (
     PRIMARY KEY (mod_id, version)
 );
 
-CREATE TABLE tags (
-    tag_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name VARCHAR(50) NOT NULL
-);
-
-CREATE TABLE mods_tags (
-    mod_id INT REFERENCES mods(mod_id),
-    tag_id INT REFERENCES tags(tag_id),
-
-    PRIMARY KEY (mod_id, tag_id)
-);
-
 CREATE TABLE mod_upvotes (
     mod_id INT REFERENCES mods(mod_id),
     user_id INT REFERENCES users(user_id),

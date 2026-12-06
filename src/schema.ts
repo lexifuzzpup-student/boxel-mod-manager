@@ -39,18 +39,6 @@ export namespace DatabaseSchema {
         last_modified_timestamp: z.date()
     });
 
-    export type Tag = z.infer<typeof Tag>;
-    export const Tag = z.object({
-        tag_id: z.int(),
-        name: z.string()
-    });
-
-    export type ModTag = z.infer<typeof ModTag>;
-    export const ModTag = z.object({
-        mod_id: z.int(),
-        tag_id: z.int()
-    });
-
     export type ModUpvote = z.infer<typeof ModUpvote>;
     export const ModUpvote = z.object({
         mod_id: z.int(),
